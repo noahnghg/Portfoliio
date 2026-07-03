@@ -18,7 +18,7 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Nguyen Hong Anh Khoa (Noah) | Portfolio",
+  title: "noahnghg",
   description: "Applied AI Engineer Intern & BSc Computer Science student. Software Engineer & Machine Learning Enthusiast.",
 };
 
