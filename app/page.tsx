@@ -592,19 +592,6 @@ export default function Home() {
             <WifiIcon sx={{ fontSize: 16, display: { xs: 'none', sm: 'block' } }} />
             <BatteryChargingFullIcon sx={{ fontSize: 16, display: { xs: 'none', sm: 'block' } }} />
 
-            {/* Theme switcher */}
-            <IconButton
-              size="small"
-              onClick={toggleTheme}
-              sx={{
-                color: '#2aa198',
-                p: 0.5,
-                '&:hover': { backgroundColor: 'rgba(42, 161, 152, 0.1)' }
-              }}
-            >
-              {mode === 'dark' ? <LightModeIcon sx={{ fontSize: 16 }} /> : <DarkModeIcon sx={{ fontSize: 16 }} />}
-            </IconButton>
-
             <Typography sx={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
               {torontoTime || '12:00 PM'}
             </Typography>
@@ -1377,8 +1364,8 @@ export default function Home() {
             position: 'fixed',
             inset: 0,
             zIndex: 999999, // Sit on top of everything
-            backgroundColor: '#002b36', // Solarized Dark Base03
-            color: '#839496', // Solarized Base0
+            backgroundColor: '#fdf6e3', // Solarized Light Base3
+            color: '#586e75', // Solarized Light Base01
             p: { xs: 2, sm: 6 },
             display: 'flex',
             flexDirection: 'column',
@@ -1402,8 +1389,8 @@ export default function Home() {
                   color: log.includes('[ SUCCESS ]')
                     ? '#859900' // Green
                     : log.includes('login')
-                      ? '#93a1a1'
-                      : '#839496',
+                      ? '#839496' // Muted Solarized Base0
+                      : '#586e75', // Solarized Base01
                 }}
               >
                 {log}
@@ -1411,7 +1398,7 @@ export default function Home() {
             ))}
 
             {/* Current command typing line */}
-            <Typography sx={{ fontFamily: 'var(--font-mono), monospace', fontSize: { xs: '0.72rem', sm: '0.85rem' }, color: '#839496' }}>
+            <Typography sx={{ fontFamily: 'var(--font-mono), monospace', fontSize: { xs: '0.72rem', sm: '0.85rem' }, color: '#586e75' }}>
               guest@noah-dev:~$ {typedCommand}
               {typedCommand.length < "noah-os --boot".length && (
                 <Box
@@ -1420,7 +1407,7 @@ export default function Home() {
                     display: 'inline-block',
                     width: '8px',
                     height: '15px',
-                    backgroundColor: '#839496',
+                    backgroundColor: '#586e75',
                     ml: 0.5,
                     verticalAlign: 'middle',
                     animation: 'cursor-blink 1s infinite step-end',
@@ -1435,8 +1422,8 @@ export default function Home() {
           </Box>
 
           {/* Footer actions */}
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '800px', mx: 'auto', width: '100%', pt: 2, borderTop: '1px solid rgba(88, 110, 117, 0.2)' }}>
-            <Typography sx={{ fontSize: '0.7rem', color: '#586e75', fontFamily: 'var(--font-mono)' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '800px', mx: 'auto', width: '100%', pt: 2, borderTop: '1px solid rgba(7, 54, 66, 0.12)' }}>
+            <Typography sx={{ fontSize: '0.7rem', color: '#657b83', fontFamily: 'var(--font-mono)' }}>
               SYSTEM BOOT V1.0.0
             </Typography>
             <Button

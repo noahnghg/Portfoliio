@@ -121,7 +121,10 @@ export default function Navbar() {
             px: 2.5,
             py: 1,
             borderRadius: 100,
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
+            boxShadow: '0 8px 32px rgba(7, 54, 66, 0.12)',
+            backgroundColor: 'rgba(253, 246, 227, 0.8)',
+            border: '1px solid rgba(7, 54, 66, 0.1)',
+            backdropFilter: 'blur(10px)',
           }}
         >
           {navItems.map((item) => {
@@ -142,11 +145,11 @@ export default function Navbar() {
                   fontFamily: 'var(--font-outfit)',
                   letterSpacing: '0.02em',
                   backgroundColor: isActive ? '#2aa198' : 'transparent',
-                  color: isActive ? '#002b36' : '#93a1a1',
+                  color: isActive ? '#fdf6e3' : '#586e75',
                   transition: 'all 0.3s cubic-bezier(0.2, 0, 0, 1)',
                   '&:hover': {
                     backgroundColor: isActive ? '#2aa198' : 'rgba(42, 161, 152, 0.12)',
-                    color: isActive ? '#002b36' : '#2aa198',
+                    color: isActive ? '#fdf6e3' : '#2aa198',
                   },
                 }}
               >
@@ -154,10 +157,6 @@ export default function Navbar() {
               </Button>
             );
           })}
-          
-          <IconButton onClick={toggleTheme} sx={{ color: '#2aa198', ml: 0.5, p: 1 }}>
-            {mode === 'dark' ? <LightModeIcon sx={{ fontSize: 20 }} /> : <DarkModeIcon sx={{ fontSize: 20 }} />}
-          </IconButton>
         </Box>
       </Box>
 
@@ -171,16 +170,16 @@ export default function Navbar() {
           top: 16,
           left: 16,
           zIndex: 1050,
-          backgroundColor: 'rgba(7, 54, 66, 0.9)',
+          backgroundColor: 'rgba(238, 232, 213, 0.9)',
           backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(88, 110, 117, 0.3)',
+          border: '1px solid rgba(7, 54, 66, 0.15)',
           color: '#2aa198',
           p: 1.5,
           borderRadius: '50%',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
+          boxShadow: '0 4px 20px rgba(7, 54, 66, 0.15)',
           '&:hover': {
-            backgroundColor: 'rgba(7, 54, 66, 1)',
-            color: '#eee8d5',
+            backgroundColor: 'rgba(238, 232, 213, 1)',
+            color: '#073642',
           },
         }}
       >
@@ -199,9 +198,9 @@ export default function Navbar() {
           paper: {
             sx: {
               width: 280,
-              backgroundColor: '#073642', // Base02
+              backgroundColor: '#eee8d5', // Base2
               backgroundImage: 'none',
-              borderRight: '1px solid rgba(88, 110, 117, 0.25)',
+              borderRight: '1px solid rgba(7, 54, 66, 0.15)',
               boxSizing: 'border-box',
               px: 3,
               py: 4,
@@ -214,20 +213,15 @@ export default function Navbar() {
             variant="h6"
             sx={{
               fontWeight: 700,
-              color: mode === 'dark' ? '#eee8d5' : '#073642',
+              color: '#073642',
               fontFamily: 'var(--font-outfit)',
             }}
           >
             Noah.dev
           </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <IconButton onClick={toggleTheme} sx={{ color: '#2aa198', p: 1 }}>
-              {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
-            </IconButton>
-            <IconButton onClick={() => setIsMobileMenuOpen(false)} sx={{ color: '#93a1a1', p: 1 }}>
-              <CloseIcon />
-            </IconButton>
-          </Box>
+          <IconButton onClick={() => setIsMobileMenuOpen(false)} sx={{ color: '#586e75', p: 1 }}>
+            <CloseIcon />
+          </IconButton>
         </Box>
 
         <List component="nav" sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -247,7 +241,7 @@ export default function Navbar() {
                     py: 1.5,
                     px: 2.5,
                     backgroundColor: isActive ? 'rgba(42, 161, 152, 0.15)' : 'transparent',
-                    color: isActive ? '#2aa198' : '#93a1a1',
+                    color: isActive ? '#2aa198' : '#586e75',
                     '&:hover': {
                       backgroundColor: 'rgba(42, 161, 152, 0.08)',
                       color: '#2aa198',

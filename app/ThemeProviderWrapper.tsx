@@ -81,13 +81,13 @@ const getDesignTokens = (mode: 'light' | 'dark') => ({
     },
   },
   typography: {
-    fontFamily: 'var(--font-outfit), var(--font-sans), sans-serif',
-    h1: { fontFamily: 'var(--font-outfit), var(--font-sans), sans-serif', fontWeight: 700 },
-    h2: { fontFamily: 'var(--font-outfit), var(--font-sans), sans-serif', fontWeight: 700 },
-    h3: { fontFamily: 'var(--font-outfit), var(--font-sans), sans-serif', fontWeight: 650 },
-    h4: { fontFamily: 'var(--font-outfit), var(--font-sans), sans-serif', fontWeight: 650 },
-    h5: { fontFamily: 'var(--font-outfit), var(--font-sans), sans-serif', fontWeight: 600 },
-    h6: { fontFamily: 'var(--font-outfit), var(--font-sans), sans-serif', fontWeight: 600 },
+    fontFamily: 'var(--font-outfit), Georgia, serif',
+    h1: { fontFamily: 'var(--font-outfit), Georgia, serif', fontWeight: 700 },
+    h2: { fontFamily: 'var(--font-outfit), Georgia, serif', fontWeight: 700 },
+    h3: { fontFamily: 'var(--font-outfit), Georgia, serif', fontWeight: 650 },
+    h4: { fontFamily: 'var(--font-outfit), Georgia, serif', fontWeight: 650 },
+    h5: { fontFamily: 'var(--font-outfit), Georgia, serif', fontWeight: 600 },
+    h6: { fontFamily: 'var(--font-outfit), Georgia, serif', fontWeight: 600 },
     button: { textTransform: 'none', fontWeight: 550 },
   },
   components: {
@@ -151,24 +151,18 @@ const getDesignTokens = (mode: 'light' | 'dark') => ({
 });
 
 export const ThemeProviderWrapper = ({ children }: { children: React.ReactNode }) => {
-  const [mode, setMode] = useState<'light' | 'dark'>('dark');
+  const [mode, setMode] = useState<'light' | 'dark'>('light');
   const [mounted, setMounted] = useState(false);
 
   // Load theme preference on mount to prevent SSR mismatch
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme-mode');
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-      setMode(savedTheme);
-    }
+    // Switch to light mode and don't load dark mode preferences
+    setMode('light');
     setMounted(true);
   }, []);
 
   const toggleTheme = () => {
-    setMode((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('theme-mode', next);
-      return next;
-    });
+    // Theme toggling is disabled, force light mode
   };
 
   const theme = React.useMemo(() => createTheme(getDesignTokens(mode)), [mode]);
