@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -9,15 +9,8 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
 import Chip from '@mui/material/Chip';
-import IconButton from '@mui/material/IconButton';
-import Slider from '@mui/material/Slider';
 import Tooltip from '@mui/material/Tooltip';
-import FolderIcon from '@mui/icons-material/Folder';
 import CloseIcon from '@mui/icons-material/Close';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import PauseIcon from '@mui/icons-material/Pause';
-import VolumeUpIcon from '@mui/icons-material/VolumeUp';
-import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LaunchIcon from '@mui/icons-material/Launch';
 import LightModeIcon from '@mui/icons-material/LightMode';
@@ -28,10 +21,10 @@ import AppleIcon from '@mui/icons-material/Apple';
 import TerminalIcon from '@mui/icons-material/Terminal';
 import SchoolIcon from '@mui/icons-material/School';
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
-import HeadsetIcon from '@mui/icons-material/Headset';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 
 import { useThemeToggle } from './ThemeProviderWrapper';
+import KnowledgeGraph from '../components/KnowledgeGraph';
 
 interface Project {
   title: string;
@@ -76,7 +69,7 @@ export default function Home() {
       "Mounting system volume /dev/sda1... [ OK ]",
       "Establishing network connection to Toronto, CA... [ OK ]",
       "Loading profile of Applied AI Engineer Intern (Noah)... [ OK ]",
-      "Mounting projects database (4 active paths)... [ OK ]",
+      "Indexing knowledge graph (17 nodes, 16 edges)... [ OK ]",
       "Starting desktop GUI server... [ OK ]",
       "Booting Noah OS User Session... [ SUCCESS ]",
     ];
@@ -137,11 +130,10 @@ export default function Home() {
 
   // Multi-window state manager
   const [windows, setWindows] = useState({
-    about: { isOpen: true, isMinimized: false, isMaximized: false, zIndex: 10 },
+    about: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10 },
     experience: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10 },
     education: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10 },
     projects: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10 },
-    lofi: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 10 },
   });
 
   const [maxZIndex, setMaxZIndex] = useState(12);
@@ -199,46 +191,6 @@ export default function Home() {
     } else {
       minimizeWindow(name);
     }
-  };
-
-  // Lofi Audio player hook
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [volume, setVolume] = useState(0.4);
-
-  const togglePlay = () => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      audioRef.current.play()
-        .then(() => setIsPlaying(true))
-        .catch(err => {
-          console.log('Audio playback block or error:', err);
-          setIsPlaying(true);
-        });
-    }
-  };
-
-  const handleVolumeChange = (event: Event, newValue: number | number[]) => {
-    const val = newValue as number;
-    setVolume(val);
-    if (audioRef.current) {
-      audioRef.current.volume = val;
-    }
-    if (val > 0 && isMuted) {
-      setIsMuted(false);
-      if (audioRef.current) audioRef.current.muted = false;
-    }
-  };
-
-  const toggleMute = () => {
-    if (!audioRef.current) return;
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    audioRef.current.muted = nextMuted;
   };
 
   // --- Education data ---
@@ -523,14 +475,6 @@ export default function Home() {
         }}
       >
 
-        {/* Hidden audio element for lofi Beats */}
-        <audio
-          ref={audioRef}
-          src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"
-          loop
-          preload="auto"
-        />
-
         {/* 1. TOP MENU BAR */}
         <Box
           className="os-menu-bar"
@@ -598,177 +542,8 @@ export default function Home() {
           </Box>
         </Box>
 
-        {/* 2. DESKTOP GRID (Folders on left side) */}
-        <Box
-          sx={{
-            position: 'absolute',
-            top: 48,
-            left: 24,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 4,
-            zIndex: 5,
-          }}
-        >
-          {/* Folder: About */}
-          <Box
-            onClick={() => openWindow('about')}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              cursor: 'pointer',
-              width: 76,
-              gap: 0.5,
-              transition: 'transform 0.2s',
-              '&:hover': { transform: 'scale(1.05)' },
-            }}
-          >
-            <FolderIcon sx={{ fontSize: 44, color: '#2aa198', filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.35))' }} />
-            <Typography
-              sx={{
-                fontSize: '0.75rem',
-                color: mode === 'dark' ? '#eee8d5' : '#073642',
-                fontWeight: 700,
-                fontFamily: 'var(--font-outfit)',
-                textAlign: 'center',
-                textShadow: mode === 'dark' ? '0 1px 4px rgba(0,0,0,0.8)' : '0 1px 3px rgba(255,255,255,0.8)',
-              }}
-            >
-              About Me
-            </Typography>
-          </Box>
-
-          {/* Folder: Experience */}
-          <Box
-            onClick={() => openWindow('experience')}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              cursor: 'pointer',
-              width: 76,
-              gap: 0.5,
-              transition: 'transform 0.2s',
-              '&:hover': { transform: 'scale(1.05)' },
-            }}
-          >
-            <FolderIcon sx={{ fontSize: 44, color: '#6c71c4', filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.35))' }} />
-            <Typography
-              sx={{
-                fontSize: '0.75rem',
-                color: mode === 'dark' ? '#eee8d5' : '#073642',
-                fontWeight: 700,
-                fontFamily: 'var(--font-outfit)',
-                textAlign: 'center',
-                textShadow: mode === 'dark' ? '0 1px 4px rgba(0,0,0,0.8)' : '0 1px 3px rgba(255,255,255,0.8)',
-              }}
-            >
-              Experience
-            </Typography>
-          </Box>
-
-          {/* Folder: Education */}
-          <Box
-            onClick={() => openWindow('education')}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              cursor: 'pointer',
-              width: 76,
-              gap: 0.5,
-              transition: 'transform 0.2s',
-              '&:hover': { transform: 'scale(1.05)' },
-            }}
-          >
-            <FolderIcon sx={{ fontSize: 44, color: '#859900', filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.35))' }} />
-            <Typography
-              sx={{
-                fontSize: '0.75rem',
-                color: mode === 'dark' ? '#eee8d5' : '#073642',
-                fontWeight: 700,
-                fontFamily: 'var(--font-outfit)',
-                textAlign: 'center',
-                textShadow: mode === 'dark' ? '0 1px 4px rgba(0,0,0,0.8)' : '0 1px 3px rgba(255,255,255,0.8)',
-              }}
-            >
-              Education
-            </Typography>
-          </Box>
-
-          {/* Folder: Projects */}
-          <Box
-            onClick={() => openWindow('projects')}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              cursor: 'pointer',
-              width: 76,
-              gap: 0.5,
-              transition: 'transform 0.2s',
-              '&:hover': { transform: 'scale(1.05)' },
-            }}
-          >
-            <FolderIcon sx={{ fontSize: 44, color: '#b58900', filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.35))' }} />
-            <Typography
-              sx={{
-                fontSize: '0.75rem',
-                color: mode === 'dark' ? '#eee8d5' : '#073642',
-                fontWeight: 700,
-                fontFamily: 'var(--font-outfit)',
-                textAlign: 'center',
-                textShadow: mode === 'dark' ? '0 1px 4px rgba(0,0,0,0.8)' : '0 1px 3px rgba(255,255,255,0.8)',
-              }}
-            >
-              Projects
-            </Typography>
-          </Box>
-
-          {/* App: Lofi Beats */}
-          <Box
-            onClick={() => openWindow('lofi')}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              cursor: 'pointer',
-              width: 76,
-              gap: 0.5,
-              transition: 'transform 0.2s',
-              '&:hover': { transform: 'scale(1.05)' },
-            }}
-          >
-            <Box
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 1.5,
-                backgroundColor: '#cb4b16',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fdf6e3',
-                boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
-              }}
-            >
-              <HeadsetIcon sx={{ fontSize: 26 }} />
-            </Box>
-            <Typography
-              sx={{
-                fontSize: '0.75rem',
-                color: mode === 'dark' ? '#eee8d5' : '#073642',
-                fontWeight: 700,
-                fontFamily: 'var(--font-outfit)',
-                textAlign: 'center',
-                textShadow: mode === 'dark' ? '0 1px 4px rgba(0,0,0,0.8)' : '0 1px 3px rgba(255,255,255,0.8)',
-              }}
-            >
-              Lofi Player
-            </Typography>
-          </Box>
-        </Box>
+        {/* 2. DESKTOP KNOWLEDGE GRAPH (replaces flat folder icons) */}
+        <KnowledgeGraph mode={mode} onOpen={openWindow} />
 
         {/* 3. OS APPLICATION WINDOWS */}
 
@@ -1111,79 +886,6 @@ export default function Home() {
           </Box>
         ))}
 
-        {/* ================= WINDOW: LOFI beats player ================= */}
-        {renderWindow('lofi', 'Lofi Audio Player', 460, 260, (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, pt: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-              {/* Play/Pause Button */}
-              <IconButton
-                onClick={togglePlay}
-                sx={{
-                  backgroundColor: isPlaying ? '#6c71c4' : '#2aa198',
-                  color: '#002b36',
-                  width: 54,
-                  height: 54,
-                  boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
-                  '&:hover': {
-                    backgroundColor: isPlaying ? '#585db2' : '#238a80',
-                  },
-                }}
-              >
-                {isPlaying ? <PauseIcon sx={{ fontSize: 28 }} /> : <PlayArrowIcon sx={{ fontSize: 28 }} />}
-              </IconButton>
-
-              <Box>
-                <Typography variant="subtitle2" sx={{ color: mode === 'dark' ? '#eee8d5' : '#073642', fontWeight: 800, fontSize: '1rem', fontFamily: 'var(--font-outfit)' }}>
-                  {isPlaying ? 'Synthesizer Calm Beats' : 'Music Stopped'}
-                </Typography>
-                <Typography variant="caption" sx={{ color: '#586e75', display: 'block', fontFamily: 'var(--font-mono)' }}>
-                  {isPlaying ? 'Now Playing &bull; 128kbps' : 'Click Play to Begin Beat'}
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Equalizer animation */}
-            <Box sx={{ display: 'flex', alignItems: 'flex-end', height: 20, gap: 0.5, width: 30, mt: 1 }}>
-              {[1, 2, 3, 4, 5].map(bar => (
-                <Box
-                  key={bar}
-                  className={`eq-bar eq-bar-${bar}`}
-                  sx={{
-                    width: 3.5,
-                    height: '100%',
-                    backgroundColor: '#6c71c4',
-                    borderRadius: '2px 2px 0 0',
-                    animationPlayState: isPlaying ? 'running' : 'paused',
-                  }}
-                />
-              ))}
-            </Box>
-
-            {/* Volume control */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: { xs: 160, sm: 220 }, mt: 1 }}>
-              <IconButton onClick={toggleMute} sx={{ color: mode === 'dark' ? '#eee8d5' : '#073642', p: 0.5 }}>
-                {isMuted ? <VolumeOffIcon sx={{ fontSize: 18 }} /> : <VolumeUpIcon sx={{ fontSize: 18 }} />}
-              </IconButton>
-              <Slider
-                size="small"
-                value={volume}
-                min={0}
-                max={1}
-                step={0.05}
-                onChange={handleVolumeChange}
-                sx={{
-                  color: '#6c71c4',
-                  height: 4,
-                  '& .MuiSlider-thumb': {
-                    width: 8,
-                    height: 8,
-                  },
-                }}
-              />
-            </Box>
-          </Box>
-        ))}
-
         {/* 4. BOTTOM OS DOCK CONTAINER (AUTO-HIDES, HOVER TRIGGER AREA) */}
         <Box
           className="dock-trigger-zone"
@@ -1322,32 +1024,6 @@ export default function Home() {
                 <TerminalIcon sx={{ fontSize: { xs: 24, sm: 28 } }} />
                 {windows.projects.isOpen && (
                   <Box sx={{ position: 'absolute', bottom: -5, width: 4, height: 4, borderRadius: '50%', backgroundColor: '#2aa198' }} />
-                )}
-              </Box>
-            </Tooltip>
-
-            {/* Dock Item: iTunes / Music (Lofi Beats) */}
-            <Tooltip title="Lofi Player" placement="top" arrow>
-              <Box
-                onClick={() => handleDockClick('lofi')}
-                className="os-dock-icon"
-                sx={{
-                  width: { xs: 42, sm: 48 },
-                  height: { xs: 42, sm: 48 },
-                  borderRadius: 2,
-                  backgroundColor: '#cb4b16', // Orange
-                  color: '#eee8d5',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 10px rgba(0,0,0,0.25)',
-                  position: 'relative',
-                }}
-              >
-                <HeadsetIcon sx={{ fontSize: { xs: 22, sm: 26 } }} />
-                {windows.lofi.isOpen && (
-                  <Box sx={{ position: 'absolute', bottom: -5, width: 4, height: 4, borderRadius: '50%', backgroundColor: '#eee8d5' }} />
                 )}
               </Box>
             </Tooltip>
