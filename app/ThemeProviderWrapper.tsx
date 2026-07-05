@@ -57,15 +57,15 @@ const getDesignTokens = (mode: 'light' | 'dark') => ({
             contrastText: '#073642',
           },
           background: {
-            default: '#fdf6e3',
-            paper: '#eee8d5',
+            default: '#2e3440', // Nord0 — keep body dark behind the TUI window
+            paper: '#3b4252', // Nord1
           },
           text: {
-            primary: '#586e75', // Base01
-            secondary: '#657b83', // Base00
-            disabled: '#93a1a1', // Base1
+            primary: '#d8dee9', // Nord4
+            secondary: '#7b88a1',
+            disabled: '#4c566a', // Nord3
           },
-          divider: 'rgba(7, 54, 66, 0.15)',
+          divider: 'rgba(216, 222, 233, 0.12)',
         }),
     success: {
       main: '#859900', // Green
