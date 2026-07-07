@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { ColorAscii, PORTRAIT_COLOR, OLG_COLOR, FPT_COLOR } from './asciiArt';
 
 /* ─────────────────────────────────────────────────────────────
    noahnghg.code — a Terminal User Interface (TUI) portfolio.
@@ -159,6 +160,7 @@ const ASCII_NAME = [
   " |_| |_|\\___/ \\__,_|_| |_|_| |_|\\__, |_| |_|\\__, |",
   "                                |___/       |___/ ",
 ].join('\n');
+
 
 // Braille spinner + boot stages for the loading sequence
 const SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
@@ -437,11 +439,16 @@ export default function Home() {
   const renderWhoami = () => (
     <div>
       <div style={{ overflowX: 'auto', marginBottom: 18 }}>
-        <pre className="tui-typewriter" style={{ margin: 0, color: C.cyan, fontSize: 'clamp(0.44rem, 1.5vw, 0.72rem)', lineHeight: 1.15, whiteSpace: 'pre', fontWeight: 700 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(10px, 2.5vw, 26px)', flexWrap: 'wrap' }}>
+          <ColorAscii art={PORTRAIT_COLOR} fontSize={'clamp(0.28rem, 0.95vw, 0.46rem)'} lineHeight={1.0} letterSpacing={'0.02em'} />
+          <div>
+            <pre className="tui-typewriter" style={{ margin: 0, color: C.cyan, fontSize: 'clamp(0.44rem, 1.5vw, 0.72rem)', lineHeight: 1.15, whiteSpace: 'pre', fontWeight: 700 }}>
 {ASCII_NAME}
-        </pre>
-        <div style={{ color: C.fgMute, fontSize: '0.78rem', marginTop: 4, paddingLeft: 2 }}>
-          ~/noahnghg.code · portfolio.tui
+            </pre>
+            <div style={{ color: C.fgMute, fontSize: '0.78rem', marginTop: 4, paddingLeft: 2 }}>
+              ~/noahnghg.code · portfolio.tui
+            </div>
+          </div>
         </div>
       </div>
 
@@ -491,7 +498,13 @@ export default function Home() {
   const renderExperience = () => (
     <div>
       <SectionHeading text="Professional Experience" color={C.violet} />
-      {EXPERIENCE.map((e, i) => (
+      {EXPERIENCE.map((e, i) => {
+        const logo = e.company.startsWith('OLG')
+          ? OLG_COLOR
+          : e.company.startsWith('FPT')
+          ? FPT_COLOR
+          : null;
+        return (
         <div
           key={i}
           style={{
@@ -499,6 +512,11 @@ export default function Home() {
             marginLeft: 2,
           }}
         >
+          {logo && (
+            <div style={{ marginBottom: 8 }}>
+              <ColorAscii art={logo} fontSize={'0.5rem'} lineHeight={1.05} />
+            </div>
+          )}
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 8 }}>
             <span style={{ color: C.fg, fontWeight: 700, fontSize: '0.95rem' }}>{e.title}</span>
             <span style={{ color: C.violet }}>@ {e.company}</span>
@@ -513,7 +531,8 @@ export default function Home() {
             {e.tech.map((t) => <Tag key={t}>{t}</Tag>)}
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 
