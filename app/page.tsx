@@ -1,279 +1,335 @@
+import { Fragment } from "react";
 import Mark from "./Mark";
-import Motion from "./Motion";
+import Effects from "./_components/Effects";
+import NetworkCanvas from "./_components/NetworkCanvas";
+import Rotator from "./_components/Rotator";
+import { EMAIL, PHONE, socials, rotating, intro, journey, projects, marquee, offClock } from "./data";
 
 /** Stagger index for entrance / reveal delays. */
 const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
-
-const EMAIL = "noahnghgwork@gmail.com";
-
-const experience = [
-  {
-    role: "Applied AI Engineer (Co-op)",
-    org: "Ontario Lottery and Gaming Corporation (OLG) · Toronto, ON",
-    dates: "May 2026 — Present",
-    current: true,
-    metrics: [
-      ["5 wks → 20 h", "job-profile creation"],
-      ["92%", "retrieval precision"],
-      ["40s → 15s", "median answer latency"],
-      ["−60%", "story drafting time"],
-    ],
-    bullets: [
-      "Led design, development and deployment of a full-stack enterprise AI platform (React TypeScript, FastAPI, Azure SQL) for workforce reorganization, standardizing 300+ job profiles for 100+ concurrent users, secured with Entra ID SSO and RBAC.",
-      "Designed a hybrid retrieval system on Azure AI Search — BM25, vector similarity (top-50 nearest neighbours), semantic reranking and level-aware filtering across 147 SFIA-9 competencies — reaching 92% precision for automated skill identification.",
-      "Engineered distributed ingestion and embedding pipelines syncing 900+ SharePoint documents via Microsoft Graph API with Azure Databricks, Document Intelligence and OpenAI, powering multi-agent retrieval on Microsoft Agent Framework; cut indexing time 40%.",
-      "Built a custom MCP server with FastMCP exposing Jira and Confluence as tools for in-house AI agents, letting business analysts auto-generate user stories, tickets and pages across 100+ stories.",
-    ],
-    stack: "React · TypeScript · FastAPI · Azure AI Search · Databricks · Azure OpenAI · FastMCP",
-  },
-  {
-    role: "Software Engineer Intern",
-    org: "FPT Software · Ho Chi Minh City, Vietnam",
-    dates: "Jul 2025 — Sep 2025",
-    current: false,
-    metrics: [],
-    bullets: [
-      "Fine-tuned YOLOv8 and Mask R-CNN in PyTorch on a 5,000+ image client dataset, reaching 99.2% recall on critical defect classes.",
-      "Built a context-aware RAG pipeline with LangChain and Gemini linking CV-detected defect metadata to technical manuals, cutting Mean Time to Repair by 25%.",
-      "Served models at sub-100ms inference latency via asynchronous FastAPI endpoints.",
-    ],
-    stack: "PyTorch · YOLOv8 · Mask R-CNN · LangChain · Gemini · FastAPI",
-  },
-];
-
-type Project = {
-  name: string;
-  tag: string;
-  hot?: boolean;
-  link?: { href: string; label: string };
-  summary: string;
-  bullets: string[];
-  stack: string;
-};
-
-const projects: Project[] = [
-  {
-    name: "Deep Notes",
-    tag: "Open source · 200+ users",
-    hot: true,
-    link: { href: "https://deepnotes.wiki", label: "deepnotes.wiki" },
-    summary:
-      "An Obsidian learning plugin offering Socratic questioning, quizzes, flashcards and feedback via Gemini and local Ollama models.",
-    bullets: [
-      "Hybrid retrieval engine from scratch (BM25 + vectors + Reciprocal Rank Fusion): under 200 ms on a 5,000-note vault, about 4× faster than built-in search.",
-      "Index cut 74% (1.2 GB → 310 MB) with seeded rotation and int8 quantization, under 1% accuracy loss.",
-      "Context caching for 32K+ token prompts dropped billed input tokens 90%+.",
-    ],
-    stack: "TypeScript · React · Obsidian · Gemini · Ollama",
-  },
-  {
-    name: "WiseXpense",
-    tag: "Personal finance · Go",
-    link: { href: "https://github.com/noahnghg/WiseXpense", label: "Source" },
-    summary:
-      "A personal-finance engine in Go that streams AI spending insights from connected Canadian bank accounts.",
-    bullets: [
-      "First insight in under 2 seconds by isolating LLM generation in a server-streaming gRPC microservice.",
-      "Stateless, event-driven pipeline with goroutines, channels, Apache Kafka (franz-go) and Server-Sent Events, delivering insights 4s after each Plaid sync.",
-    ],
-    stack: "Go · React · TypeScript · GCP · Plaid · Kafka · gRPC",
-  },
-  {
-    name: "CoFocus",
-    tag: "Collaboration · Full-stack",
-    summary: "A full-stack collaboration platform for workspaces, channels and messages.",
-    bullets: [
-      "RESTful APIs over a normalized 12-table relational schema.",
-      "GitLab CI/CD with automated tests, Docker builds and multi-environment deploys — releases went from 25 manual minutes to 4 automated.",
-    ],
-    stack: "TypeScript · React · Express · PostgreSQL · Docker · GitLab CI/CD",
-  },
-  {
-    name: "CampusPlug",
-    tag: "Marketplace · Recsys",
-    link: { href: "https://github.com/noahnghg/CampusPlug", label: "Source" },
-    summary: "A full-stack student marketplace for the University of Calgary.",
-    bullets: [
-      "RESTful APIs with JWT authentication and hashed credentials.",
-      "Python/Flask recommendation microservice returning rankings in under 150 ms at 50 concurrent requests.",
-    ],
-    stack: "Python · React · Express · Flask · MySQL · scikit-learn",
-  },
-];
-
-const skills = [
-  ["Languages", "Python, Java, TypeScript, Go, C, JavaScript, SQL"],
-  ["AI & ML", "LLMs, RAG, AI agents, MCP (FastMCP), Microsoft Agent Framework, LangChain, PyTorch, scikit-learn"],
-  ["Backend & Data", "FastAPI, Node.js, Express.js, Flask, React, REST APIs, gRPC, Apache Kafka, PostgreSQL, MySQL, SQL Server, Azure SQL, Prisma"],
-  ["Cloud & Tooling", "Azure (AI Search, Databricks, OpenAI, Document Intelligence, SQL, Entra ID), Microsoft Graph API, SharePoint, GCP, Docker, Linux, Git, GitLab CI/CD, TeamCity"],
-];
-
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-function Wordmark() {
+function Arrow({ className = "" }: { className?: string }) {
   return (
-    <span className="wordmark">
-      noahnghg<span className="dot">.</span>
-    </span>
+    <svg className={`arrow ${className}`} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Chars({ text, start = 0 }: { text: string; start?: number }) {
+  return (
+    <>
+      {Array.from(text).map((c, n) => (
+        <span key={n} className="char" style={i(start + n)}>{c}</span>
+      ))}
+    </>
+  );
+}
+
+function Words({ text }: { text: string }) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((w, n) => (
+        <Fragment key={n}>
+          <span className="word" style={i(n)}>{w}</span>
+          {n < words.length - 1 ? " " : ""}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function Chips({ items, className = "" }: { items: string[]; className?: string }) {
+  return (
+    <ul className={`chips ${className}`}>
+      {items.map((s, n) => <li key={s} style={i(n)}>{s}</li>)}
+    </ul>
+  );
+}
+
+/** A shuttlecock rallying over a net. */
+function Rally() {
+  const shuttle = (
+    <g>
+      <path d="M5 -4.5 L-15 -10 Q-17 0 -15 10 L5 4.5 Z" className="shuttle-skirt" />
+      <path d="M-15 -10 L5 0 M-15 10 L5 0 M-16 0 L5 0" className="shuttle-ribs" />
+      <circle cx="8" cy="0" r="5" className="shuttle-cork" />
+    </g>
+  );
+  return (
+    <svg className="rally" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <line x1="20" y1="270" x2="580" y2="270" className="court" />
+      <line x1="300" y1="150" x2="300" y2="270" className="net-post" />
+      <rect x="296" y="150" width="8" height="60" className="net-mesh" />
+      <path id="rally-path" d="M70 240 Q300 -40 530 240 Q300 10 70 240" className="trail" />
+      <g className="shuttle-anim">
+        <g transform="scale(1.7)">{shuttle}</g>
+        <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;0.5;1" keyTimes="0;0.5;1" keySplines="0.3 0 0.7 1;0.3 0 0.7 1">
+          <mpath href="#rally-path" />
+        </animateMotion>
+      </g>
+      <g className="shuttle-static" transform="translate(300 60) scale(1.7)">{shuttle}</g>
+    </svg>
+  );
+}
+
+/** Jab, cross, hook: called out in rhythm, with the target answering each hit. */
+function Combo() {
+  return (
+    <div className="combo" aria-hidden="true">
+      <div className="target">
+        <span className="ring" style={i(0)} />
+        <span className="ring" style={i(1)} />
+        <span className="ring" style={i(2)} />
+        <span className="bull" />
+      </div>
+      <div className="calls">
+        {["Jab", "Cross", "Hook"].map((w, n) => <span key={w} style={i(n)}>{w}</span>)}
+      </div>
+    </div>
   );
 }
 
 export default function Home() {
+  const introWords = intro.split(" ").length;
+
   return (
     <>
-      <Motion />
+      <Effects />
+
+      <div className="intro" aria-hidden="true">
+        <div className="intro-inner">
+          <Mark size={56} />
+          <span className="intro-word">noahnghg<span className="dot">.</span></span>
+        </div>
+      </div>
+
       <div className="progress" aria-hidden="true" />
 
-      <main className="wrap">
+      <header className="nav">
+        <div className="nav-pill">
+          <a href="#top" className="brand" aria-label="noahnghg, back to top">
+            <Mark size={28} />
+            <span className="wordmark">noahnghg<span className="dot">.</span></span>
+          </a>
+          <nav aria-label="Sections">
+            <ul>
+              <li><a href="#journey">Journey</a></li>
+              <li><a href="#projects">Work</a></li>
+              <li><a href="#life">Off the clock</a></li>
+              <li><a href="/resume.pdf" {...ext}>Résumé</a></li>
+            </ul>
+          </nav>
+          <a href={`mailto:${EMAIL}`} className="nav-cta" data-magnetic="0.25">Get in touch</a>
+        </div>
+      </header>
+
+      <main>
+        {/* ───────── Hero ───────── */}
         <section id="top" className="hero">
-          <div className="hero-main">
-            <p className="eyebrow enter" style={{ "--i": 0 } as React.CSSProperties}>
-              <Mark size={28} live />
-              <span>noahnghg · Software Engineer — Distributed &amp; AI/ML Systems</span>
+          <NetworkCanvas />
+          <div className="hero-shade" aria-hidden="true" />
+
+          <div className="container hero-inner">
+            <p className="status enter" style={i(0)}>
+              <span className="pulse" aria-hidden="true" />
+              Applied AI Engineer at OLG, Toronto
             </p>
-            <h1>
-              <span className="line"><span style={{ "--i": 1 } as React.CSSProperties}>Hong Anh Khoa</span></span>
-              <span className="line"><span style={{ "--i": 2 } as React.CSSProperties}>(Noah) Nguyen</span></span>
+
+            <h1 className="hero-name">
+              <span className="visually-hidden">Hong Anh Khoa (Noah) Nguyen</span>
+              <span className="name-line" aria-hidden="true"><Chars text="Noah" /></span>
+              <span className="name-line" aria-hidden="true"><Chars text="Nguyen" start={4} /><span className="char dot" style={i(10)}>.</span></span>
             </h1>
-            <p className="lede enter" style={{ "--i": 4 } as React.CSSProperties}>
-              I like building distributed systems and AI/ML systems — event-driven pipelines, retrieval engines and
-              agents that hold up under real load. Currently shipping enterprise AI at OLG in Toronto; studying Computer
-              Science at the University of Calgary.
+
+            <p className="hero-line enter" style={i(8)}>
+              <span>I like building</span>
+              <Rotator words={rotating} />
+              <span>that hold up under real load.</span>
             </p>
-            <div className="actions enter" style={{ "--i": 5 } as React.CSSProperties}>
-              <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
-              <a href="#projects" className="btn btn-ghost">View projects</a>
-              <a href="/resume.pdf" className="btn btn-ghost" {...ext}>Résumé (PDF)</a>
+
+            <div className="hero-actions enter" style={i(10)}>
+              <a href={`mailto:${EMAIL}`} className="btn btn-primary" data-magnetic="0.3">Get in touch</a>
+              <a href="#projects" className="btn btn-ghost" data-magnetic="0.3">View projects</a>
+              <a href="/resume.pdf" className="btn-link" {...ext}>Résumé (PDF)<Arrow /></a>
             </div>
           </div>
 
-          <aside className="glance enter" style={{ "--i": 6 } as React.CSSProperties} aria-label="At a glance">
-            <div className="glance-head">
-              <div>
-                <Mark size={48} />
-                <Wordmark />
+          <div className="container hero-foot enter" style={i(12)}>
+            <span>Hong Anh Khoa (Noah) Nguyen</span>
+            <span className="hero-foot-mid">Toronto, Calgary <span className="clock" data-clock /></span>
+            <span className="scroll-cue" aria-hidden="true"><span className="scroll-line" />Scroll</span>
+          </div>
+        </section>
+
+        {/* ───────── Marquee ───────── */}
+        <section className="marquee-band" aria-label="Tools I use">
+          <div className="marquee" aria-hidden="true">
+            <div className="marquee-track">
+              {[...marquee, ...marquee].map((m, n) => (
+                <span key={n} className="marquee-item">{m}<span className="marquee-node" /></span>
+              ))}
+            </div>
+          </div>
+          <div className="marquee marquee-rev" aria-hidden="true">
+            <div className="marquee-track">
+              {[...marquee.slice().reverse(), ...marquee.slice().reverse()].map((m, n) => (
+                <span key={n} className="marquee-item">{m}<span className="marquee-node" /></span>
+              ))}
+            </div>
+          </div>
+          <p className="visually-hidden">{marquee.join(", ")}</p>
+        </section>
+
+        {/* ───────── Statement ───────── */}
+        <section id="about" className="statement light">
+          <div className="container">
+            <p className="statement-text" data-progress data-start="0.9" data-end="0.45" style={{ "--n": introWords } as React.CSSProperties}>
+              <Words text={intro} />
+            </p>
+          </div>
+        </section>
+
+        {/* ───────── Journey ───────── */}
+        <section id="journey" className="journey light">
+          <div className="container">
+            <div className="section-head reveal">
+              <h2 className="rise">The journey so far</h2>
+            </div>
+            <div className="timeline" data-progress data-start="0.7" data-end="0.5">
+              <span className="timeline-line" aria-hidden="true" />
+              <ol>
+                {journey.map((j) => (
+                  <li key={j.mark} className="stop reveal">
+                    <span className={`stop-node${j.current ? " current" : ""}`} aria-hidden="true" />
+                    <span className="stop-mark rise" aria-hidden="true">{j.mark}</span>
+                    <div className="stop-body">
+                      <p className={`stop-when rise${j.current ? " current" : ""}`}>{j.dates}, {j.place}</p>
+                      <h3 className="rise" style={i(1)}>{j.role}</h3>
+                      <p className="stop-org rise" style={i(2)}>{j.org}</p>
+                      <p className="stop-summary rise" style={i(3)}>{j.summary}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* ───────── Projects: horizontal ───────── */}
+        <section id="projects" className="projects" data-hscroll>
+          <div className="hs-sticky">
+            <div className="hs-bar" aria-hidden="true"><span /></div>
+            <div className="hs-track" data-track>
+              <div className="hs-intro">
+                <h2>Things I&apos;ve built</h2>
+                <p>Side projects where I get to try ideas end to end.</p>
+                <span className="hs-hint" aria-hidden="true">
+                  <svg width="40" height="14" viewBox="0 0 40 14"><path d="M1 7h36M31 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
               </div>
-              <p className="label">At a glance</p>
-            </div>
-            <dl>
-              <div><dt>Now</dt><dd>Applied AI Engineer, OLG</dd></div>
-              <div><dt>Focus</dt><dd>Distributed systems · AI/ML</dd></div>
-              <div><dt>Based in</dt><dd>Toronto · Calgary</dd></div>
-              <div><dt>Studying</dt><dd>B.Sc. CS, UCalgary ’28</dd></div>
-            </dl>
-            <div className="links">
-              <a href="https://www.linkedin.com/in/noahnghg" {...ext}>LinkedIn <span className="arrow">↗</span></a>
-              <a href="https://github.com/noahnghg" {...ext}>GitHub <span className="arrow">↗</span></a>
-              <a href="https://noahnghg.dev" {...ext}>noahnghg.dev <span className="arrow">↗</span></a>
-            </div>
-          </aside>
-        </section>
 
-        <section id="experience" className="section reveal">
-          <div className="section-head rise"><span>01</span><h2>Experience</h2></div>
-          <div className="timeline">
-            {experience.map((job, n) => (
-              <article key={job.role} className="job rise" style={i(n + 1)}>
-                <span className={`job-dot ${job.current ? "current" : "past"}`} aria-hidden="true" />
-                <div className="job-head">
-                  <div>
-                    <h3>{job.role}</h3>
-                    <p className="org">{job.org}</p>
+              {projects.map((p, n) => (
+                <article key={p.name} className={`panel${p.live ? " featured" : ""}`} data-spotlight>
+                  <div className="panel-text">
+                    <div className="panel-top">
+                      <span className="panel-kind">{p.kind}</span>
+                      {p.live && <span className="live"><span className="pulse" aria-hidden="true" />Live</span>}
+                    </div>
+                    <h3>{p.name}</h3>
+                    <p className="panel-summary">{p.summary}</p>
+                    <Chips items={p.stack} className="chips-dark" />
+                    {p.link ? (
+                      <a className="panel-link" href={p.link.href} {...ext} data-magnetic="0.2">{p.link.label}<Arrow /></a>
+                    ) : (
+                      <span className="panel-link muted">Source available on request</span>
+                    )}
                   </div>
-                  <p className={`dates ${job.current ? "current" : ""}`}>{job.dates}</p>
-                </div>
-                {job.metrics.length > 0 && (
-                  <div className="metrics">
-                    {job.metrics.map(([value, label]) => (
-                      <div key={label} className="metric"><strong>{value}</strong><span>{label}</span></div>
-                    ))}
+                  <div className="panel-art" aria-hidden="true">
+                    <span className="panel-num">{String(n + 1).padStart(2, "0")}</span>
+                    <span className="orbit"><span /></span>
                   </div>
-                )}
-                <ul className="bullets">
-                  {job.bullets.map((b) => <li key={b}>{b}</li>)}
-                </ul>
-                <p className="stack">{job.stack}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+                </article>
+              ))}
 
-        <section id="projects" className="section reveal">
-          <div className="section-head rise"><span>02</span><h2>Projects</h2></div>
-          <div className="grid">
-            {projects.map((p, n) => (
-              <article key={p.name} className="card rise" style={i(n + 1)}>
-                <div className="card-top">
-                  <span className={`tag ${p.hot ? "hot" : ""}`}>{p.tag}</span>
-                  {p.link ? (
-                    <a href={p.link.href} {...ext}>{p.link.label} <span className="arrow">↗</span></a>
-                  ) : (
-                    <span className="muted" style={{ fontSize: 14 }}>Source available on request</span>
-                  )}
-                </div>
-                <h3>{p.name}</h3>
-                <p className="body2" style={{ margin: 0 }}>{p.summary}</p>
-                <ul className="bullets">
-                  {p.bullets.map((b) => <li key={b}>{b}</li>)}
-                </ul>
-                <p className="stack">{p.stack}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="skills" className="section reveal" style={{ gap: 36 }}>
-          <div className="section-head rise"><span>03</span><h2>Skills</h2></div>
-          <dl className="skills">
-            {skills.map(([k, v], n) => (
-              <div key={k} className="rise" style={i(n + 1)}><dt>{k}</dt><dd>{v}</dd></div>
-            ))}
-          </dl>
-        </section>
-
-        <section id="education" className="section reveal" style={{ gap: 36 }}>
-          <div className="section-head rise"><span>04</span><h2>Education</h2></div>
-          <div className="edu rise" style={i(1)}>
-            <div className="edu-main">
-              <h3>University of Calgary</h3>
-              <p style={{ fontWeight: 500 }}>B.Sc. Computer Science · Science Co-op Program</p>
-              <p>
-                Dean&apos;s Honour List (2023–2024). Coursework in Data Structures &amp; Algorithms, Operating Systems,
-                Computer Networks, Database Systems and Machine Learning.
-              </p>
+              <div className="hs-outro">
+                <p>More experiments live on GitHub.</p>
+                <a href="https://github.com/noahnghg" {...ext} className="btn btn-primary" data-magnetic="0.3">github.com/noahnghg<Arrow /></a>
+              </div>
             </div>
-            <p className="edu-meta">Sep 2023 — May 2028 (expected)<br />Calgary, AB</p>
           </div>
         </section>
 
+        {/* ───────── Off the clock ───────── */}
+        <section id="life" className="life light reveal">
+          <div className="container">
+            <div className="section-head">
+              <h2 className="rise">Off the clock</h2>
+              <p className="rise section-sub" style={i(1)}>When the laptop closes, I&apos;m usually moving.</p>
+            </div>
+            <div className="life-grid">
+              <article className="life-tile badminton rise" style={i(2)}>
+                <Rally />
+                <div className="life-text">
+                  <h3>{offClock[0].name}</h3>
+                  <p>{offClock[0].line}</p>
+                </div>
+              </article>
+              <article className="life-tile boxing rise" style={i(3)}>
+                <Combo />
+                <div className="life-text">
+                  <h3>{offClock[1].name}</h3>
+                  <p>{offClock[1].line}</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* ───────── Contact ───────── */}
         <section id="contact" className="contact reveal">
-          <div className="contact-main rise">
-            <div className="contact-brand">
-              <Mark size={44} reversed />
-              <Wordmark />
-              <span className="mono">05 — Contact</span>
+          <div className="container">
+            <div className="contact-mark rise"><Mark size={56} reversed /></div>
+            <h2 className="contact-title">
+              <Words text="Open to software and AI engineering roles." />
+            </h2>
+
+            <div className="contact-cta rise" style={i(8)}>
+              <a href={`mailto:${EMAIL}`} className="mega-link" data-magnetic="0.12">
+                <span>{EMAIL}</span>
+                <span className="mega-arrow"><Arrow /></span>
+              </a>
+              <button type="button" className="copy" data-copy={EMAIL}>
+                <span data-copy-label>Copy email</span>
+              </button>
             </div>
-            <h2>Open to software and AI engineering roles.</h2>
-          </div>
-          <div className="contact-links rise" style={i(2)}>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <a href="tel:+18255593010">+1 (825) 559-3010</a>
-            <a href="https://www.linkedin.com/in/noahnghg" {...ext}>linkedin.com/in/noahnghg <span className="arrow">↗</span></a>
-            <a href="https://github.com/noahnghg" {...ext}>github.com/noahnghg <span className="arrow">↗</span></a>
-            <span className="signature" aria-hidden="true">noahnghg</span>
-            <span className="underline" aria-hidden="true" />
+
+            <div className="contact-foot rise" style={i(9)}>
+              <ul className="contact-links">
+                <li><a href={PHONE.href}>{PHONE.label}</a></li>
+                {socials.map((s) => (
+                  <li key={s.href}><a href={s.href} {...ext}>{s.long}<Arrow /></a></li>
+                ))}
+              </ul>
+              <div className="sign" aria-hidden="true">
+                <span className="signature">noahnghg</span>
+                <span className="underline" />
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap">
-          <span className="sign">
-            <Mark size={20} />
-            <span className="signature" aria-hidden="true">noahnghg</span>
-            <span>© 2026 Hong Anh Khoa (Noah) Nguyen</span>
-          </span>
-          <a href="#top">Back to top ↑</a>
+      <footer className="footer reveal">
+        <div className="footer-mega" aria-hidden="true">
+          <Chars text="noahnghg" /><span className="char dot" style={i(8)}>.</span>
+        </div>
+        <div className="container footer-row">
+          <span className="footer-sign"><Mark size={20} reversed />© 2026 Hong Anh Khoa (Noah) Nguyen</span>
+          <span>Toronto <span className="clock" data-clock /></span>
+          <a href="#top">Back to top</a>
         </div>
       </footer>
     </>

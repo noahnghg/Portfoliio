@@ -1,0 +1,43 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-mega: clamp(4rem, 13vw, 13.5rem);
+  --text-display: clamp(3rem, 7vw, 7rem);
+  --text-display-s: clamp(2.25rem, 4.4vw, 4.5rem);
+  --text-section: clamp(2.5rem, 5vw, 5rem);
+  --text-title: clamp(1.5rem, 1.2vw + 1rem, 2.25rem);
+  --text-lead: clamp(1.125rem, 0.5vw + 1rem, 1.5rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 160px; --section-gap-l: 200px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* noahnghg brand: navy night, cream paper, burnt-orange node */
+  --color-night: oklch(17.5% 0.03 252);
+  --color-night-2: oklch(22% 0.035 250);
+  --color-night-3: oklch(27% 0.035 248);
+  --color-night-rule: oklch(33% 0.03 248);
+  --color-on-night: oklch(96% 0.02 90);
+  --color-on-night-2: oklch(80% 0.025 240);
+  --color-on-night-3: oklch(64% 0.025 240);
+
+  --color-paper: oklch(97.4% 0.026 90); --color-paper-2: oklch(94.4% 0.032 88); --color-paper-3: oklch(99.1% 0.012 92);
+  --color-ink: oklch(24% 0.035 250); --color-ink-2: oklch(38% 0.025 240); --color-muted: oklch(48% 0.021 235);
+  --color-rule: oklch(87.5% 0.04 89); --color-rule-strong: oklch(78% 0.045 88);
+
+  --color-accent: oklch(71.7% 0.134 44);        /* the node orange, for dark grounds */
+  --color-accent-soft: oklch(80% 0.1 46);
+  --color-accent-strong: oklch(51.8% 0.14 41);  /* rust, for light grounds */
+  --color-accent-ink: oklch(17.5% 0.03 252);
+  --color-focus: oklch(71.7% 0.16 44);
+  --color-focus-light: oklch(50% 0.18 41);
+
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-signature), "Mrs Saint Delafield", cursive;
+  --display-weight: 700;
+
+  --radius-sm: 10px; --radius-card: 24px; --radius-band: 40px; --radius-pill: 999px; --rule-hair: 1px;
+  --tracking-display: -0.02em;
+}
