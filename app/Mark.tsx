@@ -9,9 +9,9 @@ export default function Mark({
   /** Gently pulse the top node. */
   live?: boolean;
 }) {
-  const bg = reversed ? "#FDF6E3" : "#1B2B3A";
-  const fg = reversed ? "#1B2B3A" : "#FDF6E3";
-  const node = reversed ? "#A8461D" : "#E8865A";
+  const bg = reversed ? "#FDF6E3" : "#111A2E";
+  const fg = reversed ? "#111A2E" : "#FDF6E3";
+  const node = reversed ? "#1E3366" : "#7FA6D9";
 
   // Simplified glyph at favicon sizes, heavier strokes at small sizes (per the logo sheet).
   if (size <= 20) {

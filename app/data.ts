@@ -7,8 +7,6 @@ export const socials = [
   { href: "https://noahnghg.dev", label: "noahnghg.dev", long: "noahnghg.dev" },
 ];
 
-export const rotating = ["distributed systems", "retrieval engines", "AI agents", "event-driven pipelines"];
-
 export const intro =
   "I like building distributed and AI/ML systems: pipelines, retrieval engines and agents that hold up under real load. Right now that means enterprise AI at OLG in Toronto, alongside Computer Science at the University of Calgary.";
 

@@ -1,11 +1,10 @@
-import { Fragment } from "react";
 import Mark from "./Mark";
 import Effects from "./_components/Effects";
-import NetworkCanvas from "./_components/NetworkCanvas";
-import Rotator from "./_components/Rotator";
-import { EMAIL, PHONE, socials, rotating, intro, journey, projects, marquee, offClock } from "./data";
+import Thread from "./_components/Thread";
+import RubiksCube from "./_components/RubiksCube";
+import { EMAIL, PHONE, socials, intro, journey, projects, marquee, offClock } from "./data";
 
-/** Stagger index for entrance / reveal delays. */
+/** Stagger index for arrival delays. */
 const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -17,36 +16,9 @@ function Arrow({ className = "" }: { className?: string }) {
   );
 }
 
-function Chars({ text, start = 0 }: { text: string; start?: number }) {
-  return (
-    <>
-      {Array.from(text).map((c, n) => (
-        <span key={n} className="char" style={i(start + n)}>{c}</span>
-      ))}
-    </>
-  );
-}
-
-function Words({ text }: { text: string }) {
-  const words = text.split(" ");
-  return (
-    <>
-      {words.map((w, n) => (
-        <Fragment key={n}>
-          <span className="word" style={i(n)}>{w}</span>
-          {n < words.length - 1 ? " " : ""}
-        </Fragment>
-      ))}
-    </>
-  );
-}
-
-function Chips({ items, className = "" }: { items: string[]; className?: string }) {
-  return (
-    <ul className={`chips ${className}`}>
-      {items.map((s, n) => <li key={s} style={i(n)}>{s}</li>)}
-    </ul>
-  );
+/** A point on the page's thread. */
+function Node({ className = "" }: { className?: string }) {
+  return <span className={`node ${className}`} data-node aria-hidden="true" />;
 }
 
 /** A shuttlecock rallying over a net. */
@@ -75,7 +47,7 @@ function Rally() {
   );
 }
 
-/** Jab, cross, hook: called out in rhythm, with the target answering each hit. */
+/** Jab, cross, hook: called out in rhythm, with the bag answering each hit. */
 function Combo() {
   return (
     <div className="combo" aria-hidden="true">
@@ -93,120 +65,69 @@ function Combo() {
 }
 
 export default function Home() {
-  const introWords = intro.split(" ").length;
-
   return (
     <>
       <Effects />
+      <Thread />
 
-      <div className="intro" aria-hidden="true">
-        <div className="intro-inner">
-          <Mark size={56} />
-          <span className="intro-word">noahnghg<span className="dot">.</span></span>
+      {/* ───────── Hero ───────── */}
+      <section id="top" className="hero" data-tone="dark">
+
+        <div className="container hero-inner">
+          <div className="hero-main">
+          <h1 className="hero-name">
+            <span className="visually-hidden">Hong Anh Khoa (Noah) Nguyen</span>
+            <span className="name-line" aria-hidden="true"><span>Noah</span></span>
+            <span className="name-line" aria-hidden="true">
+              <span>Nguyen<span className="stop-dot"><Node className="node-hero" /></span></span>
+            </span>
+          </h1>
+
+          <p className="hero-line arrive" style={i(5)}>
+            I build distributed systems, retrieval engines and AI agents that hold up under real load.
+          </p>
+
+          <div className="hero-actions arrive" style={i(6)}>
+            <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
+            <a href="/resume.pdf" className="btn btn-ghost" {...ext}>Résumé (PDF)<Arrow /></a>
+          </div>
+          </div>
+
+          <div className="hero-cube arrive" style={i(7)}>
+            <RubiksCube />
+          </div>
         </div>
-      </div>
-
-      <div className="progress" aria-hidden="true" />
-
-      <header className="nav">
-        <div className="nav-pill">
-          <a href="#top" className="brand" aria-label="noahnghg, back to top">
-            <Mark size={28} />
-            <span className="wordmark">noahnghg<span className="dot">.</span></span>
-          </a>
-          <nav aria-label="Sections">
-            <ul>
-              <li><a href="#journey">Journey</a></li>
-              <li><a href="#projects">Work</a></li>
-              <li><a href="#life">Off the clock</a></li>
-              <li><a href="/resume.pdf" {...ext}>Résumé</a></li>
-            </ul>
-          </nav>
-          <a href={`mailto:${EMAIL}`} className="nav-cta" data-magnetic="0.25">Get in touch</a>
-        </div>
-      </header>
+      </section>
 
       <main>
-        {/* ───────── Hero ───────── */}
-        <section id="top" className="hero">
-          <NetworkCanvas />
-          <div className="hero-shade" aria-hidden="true" />
-
-          <div className="container hero-inner">
-            <p className="status enter" style={i(0)}>
-              <span className="pulse" aria-hidden="true" />
-              Applied AI Engineer at OLG, Toronto
-            </p>
-
-            <h1 className="hero-name">
-              <span className="visually-hidden">Hong Anh Khoa (Noah) Nguyen</span>
-              <span className="name-line" aria-hidden="true"><Chars text="Noah" /></span>
-              <span className="name-line" aria-hidden="true"><Chars text="Nguyen" start={4} /><span className="char dot" style={i(10)}>.</span></span>
-            </h1>
-
-            <p className="hero-line enter" style={i(8)}>
-              <span>I like building</span>
-              <Rotator words={rotating} />
-              <span>that hold up under real load.</span>
-            </p>
-
-            <div className="hero-actions enter" style={i(10)}>
-              <a href={`mailto:${EMAIL}`} className="btn btn-primary" data-magnetic="0.3">Get in touch</a>
-              <a href="#projects" className="btn btn-ghost" data-magnetic="0.3">View projects</a>
-              <a href="/resume.pdf" className="btn-link" {...ext}>Résumé (PDF)<Arrow /></a>
-            </div>
-          </div>
-
-          <div className="container hero-foot enter" style={i(12)}>
-            <span>Hong Anh Khoa (Noah) Nguyen</span>
-            <span className="hero-foot-mid">Toronto, Calgary <span className="clock" data-clock /></span>
-            <span className="scroll-cue" aria-hidden="true"><span className="scroll-line" />Scroll</span>
-          </div>
-        </section>
-
-        {/* ───────── Marquee ───────── */}
-        <section className="marquee-band" aria-label="Tools I use">
-          <div className="marquee" aria-hidden="true">
-            <div className="marquee-track">
-              {[...marquee, ...marquee].map((m, n) => (
-                <span key={n} className="marquee-item">{m}<span className="marquee-node" /></span>
-              ))}
-            </div>
-          </div>
-          <div className="marquee marquee-rev" aria-hidden="true">
-            <div className="marquee-track">
-              {[...marquee.slice().reverse(), ...marquee.slice().reverse()].map((m, n) => (
-                <span key={n} className="marquee-item">{m}<span className="marquee-node" /></span>
-              ))}
-            </div>
-          </div>
-          <p className="visually-hidden">{marquee.join(", ")}</p>
-        </section>
-
         {/* ───────── Statement ───────── */}
-        <section id="about" className="statement light">
+        <section id="about" className="statement" data-tone="light">
           <div className="container">
-            <p className="statement-text" data-progress data-start="0.9" data-end="0.45" style={{ "--n": introWords } as React.CSSProperties}>
-              <Words text={intro} />
-            </p>
+            <div className="rail">
+              <div className="statement-body" data-lights>
+                <Node />
+                <p className="statement-text rise">{intro}</p>
+                <p className="tools rise" style={i(1)}>
+                  <span className="tools-label">Day to day</span>
+                  {marquee.join(", ")}
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* ───────── Journey ───────── */}
-        <section id="journey" className="journey light">
+        <section id="journey" className="journey" data-tone="light">
           <div className="container">
-            <div className="section-head reveal">
-              <h2 className="rise">The journey so far</h2>
-            </div>
-            <div className="timeline" data-progress data-start="0.7" data-end="0.5">
-              <span className="timeline-line" aria-hidden="true" />
-              <ol>
+            <div className="rail">
+              <h2 className="section-title">The journey so far</h2>
+              <ol className="stops">
                 {journey.map((j) => (
-                  <li key={j.mark} className="stop reveal">
-                    <span className={`stop-node${j.current ? " current" : ""}`} aria-hidden="true" />
-                    <span className="stop-mark rise" aria-hidden="true">{j.mark}</span>
+                  <li key={j.mark} className={`stop${j.current ? " current" : ""}`} data-lights>
+                    <Node />
+                    <span className="stop-mark" aria-hidden="true">{j.mark}</span>
                     <div className="stop-body">
-                      <p className={`stop-when rise${j.current ? " current" : ""}`}>{j.dates}, {j.place}</p>
+                      <p className="stop-when rise">{j.dates} · {j.place}</p>
                       <h3 className="rise" style={i(1)}>{j.role}</h3>
                       <p className="stop-org rise" style={i(2)}>{j.org}</p>
                       <p className="stop-summary rise" style={i(3)}>{j.summary}</p>
@@ -218,114 +139,109 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───────── Projects: horizontal ───────── */}
-        <section id="projects" className="projects" data-hscroll>
-          <div className="hs-sticky">
-            <div className="hs-bar" aria-hidden="true"><span /></div>
-            <div className="hs-track" data-track>
-              <div className="hs-intro">
-                <h2>Things I&apos;ve built</h2>
-                <p>Side projects where I get to try ideas end to end.</p>
-                <span className="hs-hint" aria-hidden="true">
-                  <svg width="40" height="14" viewBox="0 0 40 14"><path d="M1 7h36M31 1l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </span>
+        {/* ───────── Work ───────── */}
+        <section id="work" className="work" data-tone="dark">
+          <div className="container">
+            <div className="rail">
+              <div className="work-head" data-lights>
+                <Node />
+                <h2 className="section-title rise">Things I&apos;ve built</h2>
+                <p className="work-sub rise" style={i(1)}>Side projects where I get to try ideas end to end.</p>
               </div>
 
-              {projects.map((p, n) => (
-                <article key={p.name} className={`panel${p.live ? " featured" : ""}`} data-spotlight>
-                  <div className="panel-text">
-                    <div className="panel-top">
-                      <span className="panel-kind">{p.kind}</span>
-                      {p.live && <span className="live"><span className="pulse" aria-hidden="true" />Live</span>}
+              <ol className="work-list">
+                {projects.map((p) => (
+                  <li key={p.name} className="work-row" data-lights>
+                    <Node />
+                    <div className="work-title">
+                      <p className="work-kind rise">
+                        {p.kind}
+                        {p.live && <span className="live">Live</span>}
+                      </p>
+                      <h3 className="work-name rise" style={i(1)}>{p.name}</h3>
                     </div>
-                    <h3>{p.name}</h3>
-                    <p className="panel-summary">{p.summary}</p>
-                    <Chips items={p.stack} className="chips-dark" />
-                    {p.link ? (
-                      <a className="panel-link" href={p.link.href} {...ext} data-magnetic="0.2">{p.link.label}<Arrow /></a>
-                    ) : (
-                      <span className="panel-link muted">Source available on request</span>
-                    )}
-                  </div>
-                  <div className="panel-art" aria-hidden="true">
-                    <span className="panel-num">{String(n + 1).padStart(2, "0")}</span>
-                    <span className="orbit"><span /></span>
-                  </div>
-                </article>
-              ))}
+                    <div className="work-detail">
+                      <p className="work-summary rise" style={i(2)}>{p.summary}</p>
+                      <p className="work-stack rise" style={i(3)}>{p.stack.join(" / ")}</p>
+                      <div className="rise" style={i(4)}>
+                        {p.link ? (
+                          <a className="work-link" href={p.link.href} {...ext}>{p.link.label}<Arrow /></a>
+                        ) : (
+                          <span className="work-link quiet">Source available on request</span>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
 
-              <div className="hs-outro">
-                <p>More experiments live on GitHub.</p>
-                <a href="https://github.com/noahnghg" {...ext} className="btn btn-primary" data-magnetic="0.3">github.com/noahnghg<Arrow /></a>
-              </div>
+              <p className="work-outro">
+                More experiments live on <a href="https://github.com/noahnghg" {...ext}>github.com/noahnghg<Arrow /></a>
+              </p>
             </div>
           </div>
         </section>
 
         {/* ───────── Off the clock ───────── */}
-        <section id="life" className="life light reveal">
+        <section id="life" className="life" data-tone="light">
           <div className="container">
-            <div className="section-head">
-              <h2 className="rise">Off the clock</h2>
-              <p className="rise section-sub" style={i(1)}>When the laptop closes, I&apos;m usually moving.</p>
-            </div>
-            <div className="life-grid">
-              <article className="life-tile badminton rise" style={i(2)}>
-                <Rally />
-                <div className="life-text">
-                  <h3>{offClock[0].name}</h3>
-                  <p>{offClock[0].line}</p>
-                </div>
-              </article>
-              <article className="life-tile boxing rise" style={i(3)}>
-                <Combo />
-                <div className="life-text">
-                  <h3>{offClock[1].name}</h3>
-                  <p>{offClock[1].line}</p>
-                </div>
-              </article>
+            <div className="rail">
+              <div className="life-head" data-lights>
+                <Node />
+                <h2 className="section-title rise">Off the clock</h2>
+                <p className="life-sub rise" style={i(1)}>When the laptop closes, I&apos;m usually moving.</p>
+              </div>
+              <div className="life-grid">
+                <article className="life-tile badminton" data-loop>
+                  <Rally />
+                  <div className="life-text">
+                    <h3>{offClock[0].name}</h3>
+                    <p>{offClock[0].line}</p>
+                  </div>
+                </article>
+                <article className="life-tile boxing" data-loop>
+                  <Combo />
+                  <div className="life-text">
+                    <h3>{offClock[1].name}</h3>
+                    <p>{offClock[1].line}</p>
+                  </div>
+                </article>
+              </div>
             </div>
           </div>
         </section>
 
         {/* ───────── Contact ───────── */}
-        <section id="contact" className="contact reveal">
+        <section id="contact" className="contact" data-tone="dark">
           <div className="container">
-            <div className="contact-mark rise"><Mark size={56} reversed /></div>
-            <h2 className="contact-title">
-              <Words text="Open to software and AI engineering roles." />
-            </h2>
+            <div className="rail">
+              <div className="contact-body" data-lights>
+                <span className="contact-mark" data-node aria-hidden="true"><Mark size={56} reversed /></span>
+                <h2 className="contact-title rise">Open to software and AI engineering roles.</h2>
 
-            <div className="contact-cta rise" style={i(8)}>
-              <a href={`mailto:${EMAIL}`} className="mega-link" data-magnetic="0.12">
-                <span>{EMAIL}</span>
-                <span className="mega-arrow"><Arrow /></span>
-              </a>
-              <button type="button" className="copy" data-copy={EMAIL}>
-                <span data-copy-label>Copy email</span>
-              </button>
-            </div>
+                <div className="contact-cta rise" style={i(1)}>
+                  <a href={`mailto:${EMAIL}`} className="mail-link">{EMAIL}<Arrow /></a>
+                  <button type="button" className="copy" data-copy={EMAIL}>
+                    <span data-copy-label>Copy email</span>
+                  </button>
+                </div>
 
-            <div className="contact-foot rise" style={i(9)}>
-              <ul className="contact-links">
-                <li><a href={PHONE.href}>{PHONE.label}</a></li>
-                {socials.map((s) => (
-                  <li key={s.href}><a href={s.href} {...ext}>{s.long}<Arrow /></a></li>
-                ))}
-              </ul>
-              <div className="sign" aria-hidden="true">
-                <span className="signature">noahnghg</span>
-                <span className="underline" />
+                <div className="contact-foot">
+                  <ul className="contact-links rise" style={i(2)}>
+                    <li><a href={PHONE.href}>{PHONE.label}</a></li>
+                    {socials.map((s) => (
+                      <li key={s.href}><a href={s.href} {...ext}>{s.long}<Arrow /></a></li>
+                    ))}
+                  </ul>
+                  <span className="signature" aria-hidden="true">noahnghg</span>
+                </div>
               </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="footer reveal">
-        <div className="footer-mega" aria-hidden="true">
-          <Chars text="noahnghg" /><span className="char dot" style={i(8)}>.</span>
-        </div>
+      <footer className="footer" data-tone="dark">
         <div className="container footer-row">
           <span className="footer-sign"><Mark size={20} reversed />© 2026 Hong Anh Khoa (Noah) Nguyen</span>
           <span>Toronto <span className="clock" data-clock /></span>
