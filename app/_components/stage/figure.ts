@@ -95,7 +95,7 @@ export async function loadFigure(mark: Path2D) {
   const bone = (name: string) => file.scene.getObjectByName(name) as THREE.Bone;
   const names = ["hips", "spine", "chest", "neck", "head"] as const;
   const [hips, spine, chest, neck, head] = names.map(bone);
-  head.scale.setScalar(1.2);
+  head.scale.setScalar(1.06);
   const rest = hips.position.clone();
   const limb = (a: string, b: string, c: string, joint: string, bend: THREE.Vector3) => {
     const upper = bone(a), lower = bone(b), end = bone(c), half = bone(joint), one = lower.position.clone(), two = end.position.clone();

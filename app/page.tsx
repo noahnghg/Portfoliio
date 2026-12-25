@@ -164,11 +164,11 @@ export default function Home() {
           <div className="life-pair">
             <article className="badminton" data-in>
               <Shuttle />
-              <Image className="player" src="/figure/smash.webp" alt="The 3D Noah leaping for a smash, racket up" width={515} height={1305} sizes="(max-width: 60rem) 60vw, 26vw" />
+              <Image className="player" src="/figure/smash.webp" alt="The 3D Noah leaping for a smash, racket up" width={518} height={1310} sizes="(max-width: 60rem) 60vw, 26vw" />
               <div className="life-text"><h3>{offClock[0].name}</h3><p>{offClock[0].line}</p></div>
             </article>
             <article className="boxing" data-in>
-              <Image className="player" src="/figure/jab.webp" alt="The 3D Noah in boxing gloves, throwing a jab" width={684} height={1247} sizes="(max-width: 60rem) 70vw, 32vw" />
+              <Image className="player" src="/figure/jab.webp" alt="The 3D Noah in boxing gloves, throwing a jab" width={681} height={1291} sizes="(max-width: 60rem) 70vw, 32vw" />
               <div className="life-text"><h3>{offClock[1].name}</h3><p>{offClock[1].line}</p></div>
             </article>
           </div>

@@ -53,7 +53,7 @@ def mesh(f,lo,hi,h,soft=0):
 
 # ---------- skeleton (rest pose, every bone unrotated) ----------
 AD=V(.45,-.893,0); AD/=np.linalg.norm(AD)
-SH=V(.158,1.165,-.005); EL=SH+AD*.235; WR=EL+AD*.225; 
+SH=V(.172,1.168,-.005); EL=SH+AD*.235; WR=EL+AD*.225; 
 HIP=V(.082,.735,0); KN=V(.092,.405,.006); AN=V(.098,.085,-.012)
 BONES=[('hips',None,V(0,.76,0)),('spine','hips',V(0,.88,0)),('chest','spine',V(0,1.02,0)),('neck','chest',V(0,1.215,-.01)),('head','neck',V(0,1.29,0))]
 for s,n in ((1,'L'),(-1,'R')):
@@ -65,20 +65,25 @@ def rigid(bone): return lambda v:{bone:np.ones(len(v),F)}
 def trunk(v):
     y=v[:,1]; a=step(.80,.93,y); b=step(.94,1.08,y); c=step(1.19,1.25,y); d=step(1.255,1.32,y)
     return {'hips':1-a,'spine':a*(1-b),'chest':b*(1-c),'neck':c*(1-d),'head':d}
+def skull(v):
+    """The head is stiff, but its neck bends with the body's, so that no seam opens between them."""
+    w=trunk(v); k=(1-step(1.33,1.37,v[:,1]))*(1-step(.0,.04,v[:,2]))
+    return {b:x*k+(1-k if b=='head' else 0) for b,x in w.items()}
 def limbs(v,arm=True,leg=True,thick=0):
     """Trunk weights, handed over to an arm or a leg by how far along that limb a point is."""
     w=trunk(v); s=np.where(v[:,0]>=0,1,-1); q=v*np.stack([s,np.ones_like(s),np.ones_like(s)],-1)
     out={k:x.copy() for k,x in w.items()}
     for n,sg in (('L',1),('R',-1)):
-        side=(s==sg).astype(F)
+        side=(s==sg).astype(F); held=0
         if arm:
             t=(q-SH)@AD; near=(sleeve(q) if thick else arms(q))-(trunkcoat(q) if thick else torso(q))   # below 0 on the arm, above 0 on the trunk
             k=step(-.045,.060,t)*step(.012,-.030,near)*side
+            held=k                                                          # a wrist hangs as low as the hips, but is no part of a leg
             for b in list(w): out[b]=out[b]*(1-k)
             e=np.clip((t-.235)/.13+.5,0,1); h=step(-.012,.02,t-.46); up=np.clip(1-2*e,0,1); lo=np.clip(2*e-1,0,1); up,lo=step(0,1,up),step(0,1,lo)
             out['arm'+n]=k*up; out['elbow'+n]=k*(1-up-lo); out['fore'+n]=k*lo*(1-h); out['hand'+n]=k*lo*h
         if leg:
-            y=q[:,1]; k=(1-step(.66,.79,y+ .0*q[:,0]))*side
+            y=q[:,1]; k=(1-step(.66,.79,y))*side*(1-held)
             for b in list(w): out[b]=out[b]*(1-k)
             e=np.clip((.405-y)/.17+.5,0,1); f=1-step(.075,.125,y); up=step(0,1,np.clip(1-2*e,0,1)); lo=step(0,1,np.clip(2*e-1,0,1))
             out['thigh'+n]=k*up; out['knee'+n]=k*(1-up-lo); out['shin'+n]=k*lo*(1-f); out['foot'+n]=k*lo*f
@@ -93,23 +98,25 @@ def add(name,mat,f,lo,hi,h,weights,ratio=.2,uv=None,soft=1.2):
 # ---------- head ----------
 def face(P):
     Q=mirror(P)
-    d=ell(P,(0,1.505,-.012),(.121,.142,.138))
-    d=smin(d,ell(P,(0,1.40,.018),(.098,.108,.102)),.05)
-    d=smin(d,ell(P,(0,1.325,.052),(.046,.038,.048)),.05)            # chin
-    d=smin(d,ell(Q,(.058,1.402,.060),(.050,.052,.050)),.045)         # cheeks
-    d=smin(d,ell(Q,(.066,1.360,.004),(.034,.042,.050)),.05)          # jaw corners
-    d=smax(d,-ell(Q,(.050,1.468,.150),(.036,.021,.026)),.03)         # eye sockets
-    d=smin(d,cap(P,(0,1.478,.112),(0,1.418,.141),.009,.0145),.022)   # nose
-    d=smin(d,ell(Q,(.0150,1.4125,.129),(.0110,.0095,.0125)),.012)
-    d=smin(d,ell(P,(0,1.3655,.117),(.030,.0068,.014)),.008)          # lips
-    d=smin(d,ell(P,(0,1.3525,.115),(.025,.0085,.0145)),.008)
-    ear=ell(Q,(.126,1.448,-.012),(.0165,.037,.025),Rz(-10)@Ry(-22))
-    ear=smax(ear,-ell(Q,(.140,1.452,-.002),(.010,.022,.013)),.008)
-    d=smin(d,ear,.012)
-    return d
-def neck(P): return cap(P,(0,1.17,-.016),(0,1.34,-.006),.057,.052)
+    d=ell(P,(0,1.510,-.014),(.116,.140,.136))
+    d=smin(d,ell(P,(0,1.412,.020),(.0895,.100,.100)),.05)
+    d=smin(d,ell(Q,(.060,1.428,.050),(.040,.036,.046)),.05)         # cheekbones
+    d=smin(d,cap(Q,(.078,1.375,-.010),(.026,1.318,.066),.019,.020),.045)   # jaw line, from below the ear to the chin
+    d=smin(d,ell(Q,(.052,1.382,.046),(.042,.046,.046)),.05)         # and what fills it
+    d=smin(d,ell(P,(0,1.318,.070),(.032,.025,.032)),.03)             # chin
+    d=smax(d,-ell(Q,(.050,1.468,.146),(.034,.019,.026)),.03)         # eye sockets
+    d=smin(d,ell(Q,(.050,1.494,.098),(.034,.010,.018)),.025)         # brow bone
+    d=smin(d,cap(P,(0,1.486,.110),(0,1.421,.143),.0085,.0115),.018)  # nose
+    d=smin(d,ell(Q,(.0125,1.4145,.128),(.0095,.0085,.0115)),.010)
+    d=smin(d,ell(P,(0,1.3670,.107),(.025,.0050,.0120)),.012)          # lips
+    d=smin(d,ell(P,(0,1.3565,.106),(.020,.0060,.0120)),.012)
+    ear=ell(Q,(.119,1.448,-.012),(.0145,.034,.023),Rz(-8)@Ry(-22))
+    ear=smax(ear,-ell(Q,(.132,1.452,-.002),(.009,.020,.012)),.008)
+    return smin(d,ear,.012)
+def neck(P): return cap(P,(0,1.17,-.016),(0,1.34,-.006),.062,.056)
 def faceuv(v):
-    u=np.stack([(v[:,0]+.16)/.32,1-(v[:,1]-1.27)/.32],-1); k=step(0,-.05,v[:,2]); u[:,1]+=(.02-u[:,1])*k; return np.clip(u,0,1).astype(F)
+    """The face is painted from the front. Behind the ears, points slide to a plain edge of the picture."""
+    u=np.stack([(v[:,0]+.16)/.32,1-(v[:,1]-1.27)/.32],-1); k=step(0,-.05,v[:,2]); u[:,1]+=(np.where(v[:,1]<1.42,.98,.02)-u[:,1])*k; return np.clip(u,0,1).astype(F)
 def bez(a,b,c,n): t=np.linspace(0,1,n)[:,None]; return ((1-t)**2*V(*a)+2*t*(1-t)*V(*b)+t*t*V(*c)).astype(F)
 # hair: three layers of a cut, each a shell split into locks that run out from the crown
 rng=np.random.default_rng(4)
@@ -125,15 +132,15 @@ def layer(P,n,grow,lift,swirl,seed):
     wide=((e[k+1]-e[k])/(2*np.pi/n))
     drop=g.uniform(-.014,.014,n)[k]; lean=g.uniform(-.35,.35,n)[k]
     a=np.abs(phi)
-    hem=np.interp(a,[0,.5,1.0,1.45,1.9,2.5,np.pi],[1.484,1.479,1.462,1.440,1.415,1.385,1.378]).astype(F)
-    hem=hem+.030*np.exp(-((phi-.24)/.13)**2)                                  # the opening in the fringe
+    hem=np.interp(a,[0,.5,1.0,1.45,1.9,2.5,np.pi],[1.500,1.492,1.480,1.476,1.440,1.398,1.388]).astype(F)
+    hem=hem+.058*np.exp(-((phi-.26)/.24)**2)                                  # the opening in the fringe
     hem=hem+lift*np.interp(a,[0,1.4,np.pi],[.75,1,1.3])+drop
     tip=np.abs(u-lean*.5)**1.5*.046*wide
     out=step(1.70,1.56,y)
     q=P.copy(); low=np.minimum(0,y-1.545); q[...,1]=y-low*.55                  # below the temples it hangs straight
     wob=.0055*(np.sin(phi*3+y*31+seed)+np.sin(phi*5-y*47+seed*2)*.7)*step(1.50,1.60,y)
-    d=ell(q,(.002,1.536,-.014),(.149+grow,.146+grow*1.5,.158+grow))-wob
-    ridge=np.cos(u*np.pi/2)**.8*.0120*out*wide-.007*out
+    d=ell(q,(.002,1.536,-.014),(.134+grow*1.35,.146+grow*1.5,.151+grow))-wob
+    ridge=np.cos(u*np.pi/2)**.8*.0105*out*wide-.007*out
     strand=.0009*np.cos(u*6.3+k*1.7)*out*(1-u*u)
     near=step(.06,0,y-hem)
     return smax(d-ridge-strand+.013*near,(hem+tip-y)*.8,.010)
@@ -141,27 +148,37 @@ def hair(P):
     d=layer(P,25,.000,.000,3.2,3)
     d=smin(d,layer(P,21,.0075,.036,4.0,9),.010)
     d=smin(d,layer(P,17,.0140,.078,4.6,21),.010)
-    # a few loose locks break the outline
-    for a,b,c,rr in [((.0,1.690,.01),(-.05,1.722,.05),(-.095,1.672,.085),.015),((.03,1.690,.0),(.075,1.722,.03),(.118,1.668,.045),.015),((.0,1.695,-.03),(-.055,1.722,-.03),(-.112,1.672,-.035),.015),
-                     ((.03,1.695,-.03),(.07,1.716,-.07),(.095,1.662,-.10),.014),((.02,1.690,.03),(.005,1.720,.085),(-.035,1.655,.135),.016),((-.01,1.695,-.05),(-.03,1.712,-.11),(-.05,1.655,-.145),.014)]:
-        p=bez(a,b,c,10)
-        for i in range(9): d=smin(d,cap(P,p[i],p[i+1],rr*(1-(i/9)**2.5)+.002,rr*(1-((i+1)/9)**2.5)+.002),.010)
+    # Long locks rise from a parting above his left eye. Most sweep across to his right, the rest fall to the left.
+    g=np.random.default_rng(11)
+    for k in range(17):
+        z=.088-.0135*k*(1 if k<11 else 0)-(.0 if k<11 else (k-11)*.028); s=-1 if k<11 else 1
+        x0=.036-.002*(k%3); reach=g.uniform(.86,1.06); up=g.uniform(.026,.040)*(1 if s<0 else .7)
+        top=1.672-.9*max(0,abs(z)-.05)**1.3
+        a=(x0,top-.006,z); m=(x0+s*.075*reach,top+up*1.25,z+.022)
+        c=(x0+s*(.158 if s<0 else .092)*reach,1.590+g.uniform(-.016,.016),z*.86+.020)
+        q=bez(a,m,c,11); rr=g.uniform(.0165,.0205)
+        for i in range(10): d=smin(d,cap(P,q[i],q[i+1],rr*(1-(i/10)**2.2)+.002,rr*(1-((i+1)/10)**2.2)+.002),.009)
+    # the fringe: three locks that curve over the forehead and lift at the tip
+    for a,b,c,rr in [((.030,1.672,.085),(-.030,1.672,.168),(-.066,1.520,.137),.0175),((.022,1.678,.075),(-.075,1.672,.140),(-.104,1.530,.098),.0175),((.040,1.668,.085),(.080,1.665,.140),(.098,1.535,.100),.0155)]:
+        q=bez(a,b,c,13)
+        for i in range(12): d=smin(d,cap(P,q[i],q[i+1],rr*(1-(i/12)**2.4)+.002,rr*(1-((i+1)/12)**2.4)+.002),.010)
     return d
 
 # ---------- body ----------
 arm_pt=lambda t:SH+AD*t
 def torso(P):
     Q=mirror(P)
-    d=ell(P,(0,1.085,-.004),(.158,.135,.100))
-    d=smin(d,ell(P,(0,.945,0),(.128,.13,.086)),.09)
+    d=ell(P,(0,1.090,-.004),(.170,.132,.102))
+    d=smin(d,ell(Q,(.066,1.105,.052),(.070,.050,.046)),.04)          # chest
+    d=smin(d,ell(P,(0,.945,0),(.124,.13,.084)),.09)
     d=smin(d,ell(P,(0,.80,-.004),(.135,.095,.098)),.07)
-    d=smin(d,cap(Q,(.03,1.185,-.008),(.135,1.168,-.008),.044,.043),.05)
+    d=smin(d,cap(Q,(.03,1.185,-.008),(.150,1.172,-.008),.046,.045),.05)
     return d
 def arms(P,g=0):
     Q=mirror(P)
     d=ell(Q,SH+V(.002,-.014,0),(.055,.062,.055))
     d=smin(d,cap(Q,arm_pt(.03),arm_pt(.235),.047,.0375),.045)
-    d=smin(d,ell(Q,arm_pt(.115)+V(0,0,.008),(.040,.085,.040),Rz(26.7)),.03)
+    d=smin(d,ell(Q,arm_pt(.115)+V(0,0,.008),(.045,.085,.045),Rz(26.7)),.03)
     d=smin(d,cap(Q,arm_pt(.235),arm_pt(.455),.0385,.027),.04)
     d=smin(d,ell(Q,arm_pt(.305),(.041,.080,.040),Rz(26.7)),.035)
     return d-g
@@ -223,14 +240,14 @@ def hand(P):
     return smin(d,smin(cap(q,(.012,-.003,.024),(.040,-.010,.050),.0135,.0115),cap(q,(.040,-.010,.050),(.066,-.014,.056),.0115,.0095),.006),.012)
 def folds(P,a): return a*np.sin(P[...,1]*70+4*np.sin(P[...,0]*17+P[...,2]*9))*np.sin(P[...,0]*21+P[...,1]*13)
 def trunkcoat(P):
-    Q=mirror(P); d=ell(P,(0,1.075,-.004),(.186,.158,.130)); d=smin(d,ell(P,(0,.870,0),(.196,.205,.142)),.09)
-    return smin(d,cap(Q,(.03,1.176,-.010),(.140,1.160,-.008),.056,.058),.055)
+    Q=mirror(P); d=ell(P,(0,1.075,-.004),(.196,.158,.130)); d=smin(d,ell(P,(0,.870,0),(.196,.205,.142)),.09)
+    return smin(d,cap(Q,(.03,1.176,-.010),(.154,1.163,-.008),.056,.058),.055)
 def sleeve(P):
     Q=mirror(P); return smin(cap(Q,arm_pt(.0),arm_pt(.23),.067,.058),cap(Q,arm_pt(.23),arm_pt(.47),.058,.040),.03)
 def hoodie(P):
     Q=mirror(P)
-    d=ell(P,(0,1.075,-.004),(.186,.158,.130)); d=smin(d,ell(P,(0,.870,0),(.196,.205,.142)),.09)
-    d=smin(d,cap(Q,(.03,1.176,-.010),(.140,1.160,-.008),.056,.058),.055)
+    d=ell(P,(0,1.075,-.004),(.196,.158,.130)); d=smin(d,ell(P,(0,.870,0),(.196,.205,.142)),.09)
+    d=smin(d,cap(Q,(.03,1.176,-.010),(.154,1.163,-.008),.056,.058),.055)
     s=cap(Q,arm_pt(.0),arm_pt(.23),.067,.058); s=smin(s,cap(Q,arm_pt(.23),arm_pt(.42),.058,.050),.03)
     # sleeve bunches up above the cuff
     t=(Q-SH)@AD; s=s-.0045*np.sin(t*120)*step(.30,.40,t)-.003*np.sin(t*75+2)*step(.33,.2,np.abs(t-.22)+.2)
@@ -251,7 +268,7 @@ def hood(P):
     bag=smax(ell(P,(0,1.190,-.112),(.104,.082,.054)),-ell(P,(0,1.262,-.088),(.070,.050,.034)),.02)
     return smin(d,bag,.04)
 def pocket(P):
-    d=ell(P,(0,.870,.003),(.196,.205,.144))-.002; d=smin(d,ell(P,(0,1.075,-.001),(.186,.158,.130)),.09)-.004
+    d=ell(P,(0,.870,.003),(.196,.205,.144))-.002; d=smin(d,ell(P,(0,1.075,-.001),(.196,.158,.130)),.09)-.004
     w=.105-.055*step(.865,.925,P[...,1])
     return smax(smax(smax(d,np.abs(P[...,0])-w,.006),np.abs(P[...,1]-.852)-.070,.006),.05-P[...,2],.004)
 def cords(P):
@@ -299,7 +316,7 @@ def lens(P):
 
 if __name__=='__main__':
     B=((-.17,1.27,-.17),(.17,1.67,.18))
-    add('head','face',lambda P:smin(face(P),smax(neck(P),1.30-P[...,1],.01),.03),B[0],B[1],.0032,rigid('head'),.35,faceuv,soft=1.0)
+    add('head','face',lambda P:smin(face(P),smax(neck(P),1.30-P[...,1],.01),.03),B[0],B[1],.0032,skull,.35,faceuv,soft=1.0)
     add('hair','hair',hair,(-.2,1.32,-.23),(.2,1.76,.23),.0029,rigid('head'),.42,soft=1.7)
     add('silver','silver',silver,(-.12,1.41,.09),(.12,1.50,.18),.0016,rigid('head'),.12,soft=0)
     add('brow','ink',brow,(-.15,1.45,-.04),(.15,1.51,.18),.0022,rigid('head'),.2,soft=0)

@@ -121,10 +121,10 @@ export default function Stage() {
       const name = at(".hero-name"), note = at(".hero-note");
       const bottom = name ? name.bottom - box.top : h / 2;
       back.measure(bottom);
-      /* Seated he is 1.2 tall. He fits between the name and the foot of the screen, or the text on an upright one. */
+      /* Seated he is 1.15 tall. He fits between the name and the foot of the screen, or the text on an upright one. */
       const upright = w < h * 0.9;
-      const top = bottom - h * (upright ? 0.01 : 0.12), foot = upright && note ? note.top - box.top - 10 : h * 0.93;
-      const units = (1.29 * h) / Math.max(120, foot - top);
+      const top = bottom - h * (upright ? 0.01 : 0.12), foot = upright && note ? note.top - box.top - 16 : h * 0.93;
+      const units = (1.24 * h) / Math.max(120, foot - top);
       shot = { units, middle: (foot / h - 0.5) * units - 0.075, lens: LENS };
       letters.measure();
       stage?.resize();
@@ -220,7 +220,8 @@ export default function Stage() {
       if (busy || tick++ % 2 === 0) {
         back.draw(now);
         if (stage) {
-          if (now > blinkAt) { stage.figure.blink(true); if (now > blinkAt + 130) { stage.figure.blink(false); blinkAt = now + 1800 + Math.random() * 3200; } }
+          /* No blinking in the middle of a punch. */
+          if (now > blinkAt && (!act || act.t > act.script.turn)) { stage.figure.blink(true); if (now > blinkAt + 130) { stage.figure.blink(false); blinkAt = now + 1800 + Math.random() * 3200; } }
           const pose = present(now, drawn);
           setLaptop(stage.figure, pose);
           stage.figure.root.rotation.y = act ? -turnAt(act.script.spins, act.t) * Math.PI * 2 : 0;

@@ -27,9 +27,21 @@ const cross: Pose = {
   ...guard, hip: [0.02, -0.07, 0.08], hipTurn: [5, 24, 0], spine: [6, 14, 0], chest: [6, 20, 0], head: [6, -48, -4],
   wristR: [0, 1.225, 0.68], elbowR: [-0.7, -1, 0], wristL: [0.16, 1.16, 0.16], ankleR: [-0.13, 0.13, -0.13], footR: [-34, -12],
 };
+/** The left hook: he coils to his left, the fist swings round at shoulder height with the elbow level, and runs on past the middle. */
+const coil: Pose = {
+  ...guard, hip: [0.05, -0.085, 0.03], hipTurn: [5, -6, -3], spine: [7, 6, -3], chest: [5, 12, -3], head: [4, -10, 2],
+  wristL: [0.33, 1.1, 0.24], elbowL: [0.9, -0.7, -0.4], wristR: [-0.09, 1.17, 0.22],
+};
+const swing: Pose = {
+  ...guard, hip: [0.03, -0.06, 0.05], hipTurn: [4, -28, 0], spine: [5, -6, 0], chest: [4, -6, 0], head: [5, 34, 0],
+  wristL: [0.29, 1.17, 0.46], elbowL: [1, -0.05, -0.1], wristR: [-0.11, 1.17, 0.2], ankleL: [0.13, 0.1, 0.16], footL: [-12, -14],
+};
 const hook: Pose = {
-  ...guard, hip: [-0.02, -0.06, 0.05], hipTurn: [4, -56, 0], spine: [4, -16, -4], chest: [4, -20, -4], head: [4, 84, 0],
-  wristL: [-0.06, 1.235, 0.36], elbowL: [1, 0.2, 0.7], wristR: [-0.14, 1.17, 0.12], ankleL: [0.13, 0.11, 0.15], footL: [-20, -40],
+  ...swing, hip: [0, -0.055, 0.06], hipTurn: [4, -48, 2], spine: [5, -10, 2], chest: [4, -12, 2], head: [5, 62, -2],
+  wristL: [-0.03, 1.17, 0.55], elbowL: [1, 0.05, 0.1], wristR: [-0.13, 1.17, 0.16], ankleL: [0.13, 0.115, 0.15], footL: [-22, -42],
+};
+const past: Pose = {
+  ...hook, hip: [-0.02, -0.06, 0.05], hipTurn: [4, -58, 2], chest: [4, -18, 2], head: [5, 74, -2], wristL: [-0.17, 1.15, 0.44], elbowL: [1, -0.1, 0.3],
 };
 /** Tucked in, so that he can turn fast. */
 const tuck: Pose = {
@@ -56,7 +68,7 @@ const drop: Pose = {
   ...sit, hip: [0, -0.3, -0.05], hipTurn: [14, 0, 0], head: [6, 0, 0], wristL: [0.13, 0.72, 0.25], wristR: [-0.13, 0.72, 0.25],
   ankleL: [0.02, 0.085, 0.17], ankleR: [-0.02, 0.085, 0.05], footL: [0, -20], footR: [0, 20], kneeL: [0.8, 0, 1], kneeR: [-0.8, 0, 1],
 };
-export const poses = { guard, load, jab, cross, hook, tuck, stand, drop, sit };
+export const poses = { guard, load, jab, cross, coil, swing, hook, past, tuck, stand, drop, sit };
 
 const keys = Object.keys(guard) as (keyof Pose)[];
 export function mixPose(a: Pose, b: Pose, t: number): Pose {
