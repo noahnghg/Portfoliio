@@ -1,4 +1,4 @@
-/* Hallmark · redesign: full · theme: custom · idea: "the hero is a boxing ring seen through the eyes of a boxer" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
+/* Hallmark · redesign: full · theme: custom · idea: "a boxer turns into a computer scientist, sits down in the ring and starts the site" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
 :root {
   /* Dark navy and sky blue. Everything louder comes from the gloves, the logos and the product screens. */
   --color-base: oklch(26% 0.082 262);
@@ -26,6 +26,7 @@
   --color-fpt-orange: oklch(69% 0.185 46);
   --color-fpt-green: oklch(66% 0.195 149);
   --color-glove: oklch(52% 0.19 27);
+  --color-tap: oklch(81% 0.115 232 / 0.35);
   --color-white: oklch(100% 0 0);
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;

@@ -1,0 +1,5 @@
+import {NodeIO} from '@gltf-transform/core';import {EXTMeshoptCompression,KHRMeshQuantization} from '@gltf-transform/extensions';import {simplifyPrimitive,meshopt,prune} from '@gltf-transform/functions';import {MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import fs from 'fs';
+await MeshoptEncoder.ready;await MeshoptSimplifier.ready;const io=new NodeIO().registerExtensions([EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'meshopt.encoder':MeshoptEncoder});
+const doc=await io.read('raw.glb');const ratio=JSON.parse(fs.readFileSync('ratio.json'));let n=0;const K=+(process.argv[2]||.4);
+for(const m of doc.getRoot().listMeshes())for(const p of m.listPrimitives()){simplifyPrimitive(p,{simplifier:MeshoptSimplifier,ratio:ratio[m.getName()]*K,error:.02});const c=p.getIndices().getCount()/3;n+=c;process.stdout.write(m.getName()+':'+c+' ')}
+await doc.transform(prune({keepAttributes:true}),meshopt({encoder:MeshoptEncoder,level:'high',quantizePosition:14,quantizeNormal:10,quantizeWeight:8}));await io.write('../../public/figure/noah.glb',doc);console.log('\ntris',n,fs.statSync('../../public/figure/noah.glb').size);

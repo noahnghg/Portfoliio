@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Mark from "./Mark";
-import Ring from "./_components/Ring";
+import Stage from "./_components/stage/Stage";
 import Motion from "./_components/Motion";
 import { CompanyLogo, Tech } from "./_components/Logos";
 import { techIcons } from "./icons";
@@ -21,15 +21,12 @@ function Fighter({ name }: { name: string }) {
   return <span className={`fighter fighter-${name.toLowerCase()}`} aria-hidden="true">{[...name].map((c, n) => <span key={n}>{c}</span>)}</span>;
 }
 
-/** A rally over the net, seen from the side. */
-function Rally() {
+/** A shuttle on its way over, for the smash. */
+function Shuttle() {
   return (
-    <svg className="rally" viewBox="0 0 600 320" aria-hidden="true">
-      <path className="rally-floor" d="M10 290H590M300 290V168" />
-      <path className="rally-net" d="M300 168V232" />
-      <path className="rally-arc" d="M80 236Q300 -92 520 236" pathLength={1} />
-      <path className="rally-arc rally-arc-2" d="M520 236Q300 12 80 236" pathLength={1} />
-      <g className="rally-shuttle">
+    <svg className="shuttle" viewBox="0 0 400 260" aria-hidden="true">
+      <path className="shuttle-path" d="M8 236Q150 -40 372 44" pathLength={1} />
+      <g className="shuttle-body">
         <path className="shuttle-skirt" d="M8 -7L-26 -17Q-31 0 -26 17L8 7Z" />
         <path className="shuttle-ribs" d="M8 -3L-28 -9M8 0H-29M8 3L-28 9" />
         <path className="shuttle-cork" d="M8 -7H12A7 7 0 0 1 12 7H8Z" />
@@ -43,6 +40,7 @@ export default function Home() {
     <>
       <Motion />
 
+      <a className="skip" href="#about">Skip to content</a>
       <header className="bar" data-on="navy">
         <div className="container bar-row">
           <a href="#top" className="bar-mark" aria-label="Noah Nguyen, back to top"><Mark size={36} /></a>
@@ -54,7 +52,7 @@ export default function Home() {
 
       {/* ───────── Hero: the ring ───────── */}
       <section id="top" className="hero" data-tone="navy">
-        <Ring />
+        <Stage />
         <h1 className="hero-name">
           <span className="visually-hidden">Noah Nguyen</span>
           <Fighter name="NOAH" />
@@ -65,6 +63,7 @@ export default function Home() {
           <div className="hero-actions">
             <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
             <a href="/resume.pdf" className="btn btn-line" {...ext}>Résumé (PDF)</a>
+            <button type="button" className="btn btn-text" data-encore disabled>Box again</button>
           </div>
         </div>
       </section>
@@ -79,7 +78,7 @@ export default function Home() {
           </div>
           <div className="container kit">
             <h2 className="kit-title">Day to day</h2>
-            <ul className="kit-grid" data-in>
+            <ul className="kit-list" translate="no" data-in>
               {marquee.map((name, n) => (
                 <li key={name} style={{ ...i(n), "--brand": techIcons[name]?.hex } as React.CSSProperties}>
                   <Tech name={name} />
@@ -116,7 +115,7 @@ export default function Home() {
         <div id="work">
           <section className="work-head" data-tone="ink">
             <div className="container">
-              <h2 className="section-title">Things I&apos;ve built</h2>
+              <h2 className="section-title">Things I’ve built</h2>
               <p>Side projects where I get to try ideas end to end.</p>
             </div>
           </section>
@@ -132,8 +131,8 @@ export default function Home() {
             >
               <div className="case-stage">
                 <div className="case-text">
-                  <p className="case-kind">{p.kind}{p.live && <span>Live</span>}</p>
-                  <h3>{p.name}</h3>
+                  <p className="case-kind">{p.kind}</p>
+                  <h3 translate="no">{p.name}</h3>
                   <p className="case-summary">{p.summary}</p>
                   <ul className="case-stack">
                     {p.stack.map((t) => <li key={t}><Tech name={t} />{t}</li>)}
@@ -160,16 +159,17 @@ export default function Home() {
         <section id="life" className="life" data-tone="paper">
           <div className="container life-head">
             <h2 className="section-title">Off the clock</h2>
-            <p>When the laptop closes, I&apos;m usually moving.</p>
+            <p>When the laptop closes, I’m usually moving.</p>
           </div>
           <div className="life-pair">
-            <article className="badminton" data-in data-replay>
-              <Rally />
-              <div><h3>{offClock[0].name}</h3><p>{offClock[0].line}</p></div>
+            <article className="badminton" data-in>
+              <Shuttle />
+              <Image className="player" src="/figure/smash.webp" alt="The 3D Noah leaping for a smash, racket up" width={535} height={1362} sizes="(max-width: 60rem) 60vw, 26vw" />
+              <div className="life-text"><h3>{offClock[0].name}</h3><p>{offClock[0].line}</p></div>
             </article>
-            <article className="boxing" data-in data-replay>
-              <p className="calls" aria-hidden="true">{["Jab", "Cross", "Hook"].map((w, n) => <span key={w} style={i(n)}>{w}</span>)}</p>
-              <div><h3>{offClock[1].name}</h3><p>{offClock[1].line}</p></div>
+            <article className="boxing" data-in>
+              <Image className="player" src="/figure/jab.webp" alt="The 3D Noah in boxing gloves, throwing a jab" width={704} height={1351} sizes="(max-width: 60rem) 70vw, 32vw" />
+              <div className="life-text"><h3>{offClock[1].name}</h3><p>{offClock[1].line}</p></div>
             </article>
           </div>
         </section>
@@ -181,8 +181,9 @@ export default function Home() {
         <div className="container">
           <h2 data-in>Open to software and AI engineering roles.</h2>
           <div className="contact-mail">
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <a href={`mailto:${EMAIL}`} translate="no">{EMAIL}</a>
             <button type="button" className="btn btn-line" data-copy={EMAIL}>Copy email</button>
+            <span className="visually-hidden" role="status" data-copied />
           </div>
           <div className="contact-end">
             <ul>

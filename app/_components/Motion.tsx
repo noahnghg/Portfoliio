@@ -9,7 +9,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  *  [data-words]   words fill in as the paragraph is read
  *  [data-in]      gets .in once, when it arrives on screen; CSS does the rest
  *  [data-case]    the product screens advance with the scroll
- *  [data-replay]  plays its entrance again when pressed
  *  [data-copy]    copies its value
  */
 export default function Motion() {
@@ -27,7 +26,7 @@ export default function Motion() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       document.querySelectorAll<HTMLElement>("[data-words]").forEach((el) => {
-        gsap.fromTo(el.querySelectorAll("span"), { opacity: 0.3 }, {
+        gsap.fromTo(el.querySelectorAll("span"), { opacity: 0.64 }, {
           opacity: 1, stagger: 0.1, ease: "none",
           scrollTrigger: { trigger: el, start: "top 78%", end: "bottom 52%", scrub: 0.4 },
         });
@@ -48,29 +47,36 @@ export default function Motion() {
       });
     });
 
-    document.querySelectorAll<HTMLElement>("[data-replay]").forEach((el) =>
-      el.addEventListener("click", () => { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); }, { signal })
-    );
-
     /* The bar takes the tone of the section beneath it. */
     const bar = document.querySelector<HTMLElement>(".bar");
     const tones = gsap.utils.toArray<HTMLElement>("[data-tone]").map((el) =>
       ScrollTrigger.create({ trigger: el, start: "top 36px", end: "bottom 36px", onToggle: (t) => { if (t.isActive && bar) bar.dataset.on = el.dataset.tone; } })
     );
 
+    /* The bar underlines the section being read. */
+    const reading = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        const link = document.querySelector(`.bar nav a[href="#${e.target.id}"]`);
+        if (e.isIntersecting) link?.setAttribute("aria-current", "true"); else link?.removeAttribute("aria-current");
+      }),
+      { rootMargin: "-50% 0px -50% 0px" }
+    );
+    document.querySelectorAll<HTMLAnchorElement>(".bar nav a").forEach((a) => { const el = document.querySelector(a.hash); if (el) reading.observe(el); });
+
     document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
-      const label = btn.textContent;
+      const label = btn.textContent, status = btn.parentElement?.querySelector("[data-copied]");
+      const say = (text: string) => { if (status) status.textContent = text; };
       let t = 0;
       btn.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(btn.dataset.copy ?? ""); btn.textContent = "Copied"; }
-        catch { btn.textContent = "Copy failed"; }
+        try { await navigator.clipboard.writeText(btn.dataset.copy ?? ""); btn.textContent = "Copied"; say("Email copied"); }
+        catch { btn.textContent = "Copy failed"; say("Copying failed"); }
         window.clearTimeout(t);
-        t = window.setTimeout(() => { btn.textContent = label; }, 1800);
+        t = window.setTimeout(() => { btn.textContent = label; say(""); }, 1800);
       }, { signal });
     });
 
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    return () => { off.abort(); io.disconnect(); mm.revert(); tones.forEach((t) => t.kill()); };
+    return () => { off.abort(); io.disconnect(); mm.revert(); reading.disconnect(); tones.forEach((t) => t.kill()); };
   }, []);
 
   return null;

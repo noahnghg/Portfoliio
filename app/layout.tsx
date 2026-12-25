@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import "./globals.css";
 
@@ -8,18 +8,21 @@ const archivo = Archivo({ subsets: ["latin"], weight: "variable", axes: ["wdth"]
  * Runs before paint. "js" lets entrances start hidden; "intro" holds the hero back for the opening.
  * The opening only plays at the top of the page, and the timer clears it if the script never loads.
  */
-const boot = `(function(c){c.add("js");if(!location.hash){c.add("intro");setTimeout(function(){c.replace("intro","ready")},6500)}})(document.documentElement.classList)`;
+const boot = `(function(c){c.add("js");if(!location.hash){c.add("intro");setTimeout(function(){c.replace("intro","ready")},12000)}})(document.documentElement.classList)`;
 
 export const metadata: Metadata = {
-  title: "noahnghg",
+  title: "Noah Nguyen, software engineer",
   description:
     "Noah Nguyen, software engineer building distributed and AI/ML systems. Applied AI Engineer at OLG, B.Sc. Computer Science at the University of Calgary.",
 };
+
+export const viewport: Viewport = { themeColor: "#0c2249", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={archivo.variable}>
       <head>
+        <link rel="preload" href="/figure/noah.glb" as="fetch" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>{children}</body>

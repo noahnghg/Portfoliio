@@ -37,14 +37,13 @@ export const journey = [
     place: "Calgary",
     dates: "2023 to 2028",
     current: false,
-    summary: "Studying the foundations, from operating systems and networks to machine learning, and on the Dean's Honour List.",
+    summary: "Studying the foundations, from operating systems and networks to machine learning, and on the Dean’s Honour List.",
   },
 ];
 
 export type Project = {
   name: string;
   kind: string;
-  live?: boolean;
   link?: { href: string; label: string };
   summary: string;
   stack: string[];
@@ -58,7 +57,6 @@ export const projects: Project[] = [
   {
     name: "Deep Notes",
     kind: "Open-source Obsidian plugin",
-    live: true,
     link: { href: "https://deepnotes.wiki", label: "deepnotes.wiki" },
     summary:
       "Turns your notes into a study partner. It asks Socratic questions, builds quizzes and flashcards, and gives feedback, with Gemini in the cloud or Ollama on your own machine.",
@@ -74,7 +72,6 @@ export const projects: Project[] = [
   {
     name: "DoomType",
     kind: "Real-time type racing",
-    live: true,
     link: { href: "https://doomtype.onrender.com", label: "Play it live" },
     summary:
       "Start a room, send the link, and race up to eight people on a book page or on code from a public GitHub repo. The server keeps time and ranks every racer over WebSockets, and can replay a race from its event log to carry on after a crash.",
@@ -90,7 +87,6 @@ export const projects: Project[] = [
   {
     name: "Apartment 404",
     kind: "Two-player browser mystery",
-    live: true,
     link: { href: "https://apartment-404.onrender.com", label: "Play it live" },
     summary:
       "A first-person mystery for two people on two laptops. One of you is in the flat today, the other is in the same flat in 1994, and you solve it by telling each other what you see. The rooms are built in Three.js, collisions run on Rapier, a physics engine written in Rust, and a Go server keeps both players in sync.",
