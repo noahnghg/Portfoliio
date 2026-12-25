@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Mark from "./Mark";
-import CubeWall from "./_components/CubeWall";
+import Ring from "./_components/Ring";
 import Motion from "./_components/Motion";
 import { CompanyLogo, Tech } from "./_components/Logos";
 import { techIcons } from "./icons";
@@ -15,6 +15,11 @@ const sections = [
   { href: "#work", label: "Work" },
   { href: "#contact", label: "Contact" },
 ];
+
+/** One line of the name. Each letter can be knocked about; assistive tech reads the full name instead. */
+function Fighter({ name }: { name: string }) {
+  return <span className={`fighter fighter-${name.toLowerCase()}`} aria-hidden="true">{[...name].map((c, n) => <span key={n}>{c}</span>)}</span>;
+}
 
 /** A rally over the net, seen from the side. */
 function Rally() {
@@ -47,10 +52,14 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ───────── Hero: a wall of cubes that spells the name ───────── */}
+      {/* ───────── Hero: the ring ───────── */}
       <section id="top" className="hero" data-tone="navy">
-        <CubeWall />
-        <h1 className="hero-name">Noah Nguyen</h1>
+        <Ring />
+        <h1 className="hero-name">
+          <span className="visually-hidden">Noah Nguyen</span>
+          <Fighter name="NOAH" />
+          <Fighter name="NGUYEN" />
+        </h1>
         <div className="hero-note enter" style={i(0)}>
           <p>I build distributed systems, retrieval engines and AI agents that hold up under real load.</p>
           <div className="hero-actions">

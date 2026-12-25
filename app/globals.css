@@ -25,7 +25,8 @@
 [data-tone="sky"] .btn-primary:hover, .hero-note .btn-primary:hover { background: var(--color-line); color: var(--color-ink); }
 
 /* ───────────── Bar ───────────── */
-.bar { position: fixed; inset: 0 0 auto; z-index: 50; background: var(--color-base); color: var(--color-line); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+/* Not quite opaque: Chrome cuts the bottom off a WebGL canvas that lies under a fully opaque layer. */
+.bar { opacity: 0.999; position: fixed; inset: 0 0 auto; z-index: 50; background: var(--color-base); color: var(--color-line); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .bar-row { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .bar nav { display: flex; gap: var(--space-nav); }
 .bar nav a { padding-block: var(--space-sm); font-weight: 600; text-decoration: none; }
@@ -36,29 +37,30 @@
 .bar[data-on="blue"] { background: var(--color-blue); }
 
 /* ───────────── Hero ───────────── */
-.hero { --sticker: min(100vw / 45, (max(100svh, 560px) - 72px) / 25.5); position: relative; height: 100svh; min-height: 560px; overflow: clip; background: var(--cube-body); color: var(--color-line); }
-.wall { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
-/* The wall draws the name, 41 stickers wide. The note is set to the same width, so both keep one edge. */
-.js .hero-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-html:not(.js) .hero-name { padding: 104px var(--gutter) 0; font-size: clamp(3.5rem, 12vw, 12rem); font-weight: 800; }
-.hero-note {
-  position: absolute; bottom: calc(var(--sticker) * 1.5); left: calc(50% - var(--sticker) * 20.5); width: calc(var(--sticker) * 41);
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg) var(--space-2xl);
-  padding: var(--space-lg) var(--space-xl); background: var(--color-sky); color: var(--color-ink); border-radius: var(--radius);
-}
-.hero-note p { max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.75rem); line-height: 1.28; font-weight: 600; letter-spacing: -0.015em; }
-.hero-actions { flex: none; display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.hero { --name: min(17.5vw, 28.5svh); position: relative; height: 100svh; min-height: 560px; overflow: clip; background: var(--color-ink); color: var(--color-line); cursor: crosshair; }
+html:not(.js) .hero { background: linear-gradient(var(--color-ink) 60%, var(--color-sky) 60%); }
+.ring, .gloves { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gloves { z-index: 1; pointer-events: none; }
+/* Two lines of one width: the short one runs wide, the long one runs narrow. */
+.hero-name { position: absolute; top: calc(72px + 4.5svh); left: 0; right: 0; display: grid; justify-items: center; font-size: var(--name); font-weight: 850; line-height: 0.76; letter-spacing: -0.02em; pointer-events: none; user-select: none; }
+.fighter { display: block; white-space: nowrap; }
+.fighter > span { display: inline-block; }
+.fighter-noah { font-stretch: 125%; }
+.fighter-nguyen { font-stretch: 84%; }
+.hero-note { z-index: 2; position: absolute; left: 50%; bottom: calc(5svh + 8px); margin-left: calc(min(36rem, 44vw) / -2); width: min(36rem, 44vw); display: grid; justify-items: center; gap: var(--space-lg); text-align: center; color: var(--color-ink); }
+.hero-note p { max-width: 27ch; font-size: clamp(1.125rem, 1.7vw, 1.75rem); line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); }
 
 .skip-intro { position: absolute; right: var(--gutter); top: var(--space-md); padding: var(--space-sm) 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; display: none; }
 
-/* The opening: only one cube shows, on sky blue, until the wall has written the name. */
-.intro .hero { background: var(--color-sky); color: var(--color-ink); }
+/* The opening: each punch brings in one line of the name, and the last one the rest. */
 .intro :is(.hero-note, .bar) { visibility: hidden; }
+.intro .hero:not(.one) .fighter-noah, .intro .hero:not(.two) .fighter-nguyen { visibility: hidden; }
 .intro .skip-intro { display: block; }
 .ready .enter { animation: enter 0.6s var(--ease-out) both; animation-delay: calc(0.1s + var(--i) * 90ms); }
-.ready .bar { animation: enter-bar 0.5s var(--ease-out) 0.2s both; }
+.ready .bar { animation: enter-bar 0.5s var(--ease-out) 0.2s backwards; }
 @keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes enter-bar { from { opacity: 0; } to { opacity: 1; } }
+@keyframes enter-bar { from { opacity: 0; } to { opacity: 0.999; } }
 
 /* ───────────── Statement and kit ───────────── */
 .about { padding-block: var(--space-section-l) var(--space-3xl); }
@@ -242,7 +244,6 @@ html:not(.js) .hero-name { padding: 104px var(--gutter) 0; font-size: clamp(3.5r
   .life-pair article { min-height: 0; gap: var(--space-2xl); }
 }
 @media (max-width: 40rem) {
-  .hero-note { padding: var(--space-lg); flex-direction: column; align-items: flex-start; bottom: calc(var(--sticker) * 3); }
   .bar nav { gap: var(--space-md); }
   .kit-grid li { gap: var(--space-xs); font-size: 0.75rem; }
   .stop-when { font-size: var(--text-md); }
@@ -258,6 +259,25 @@ html:not(.js) .hero-name { padding: 104px var(--gutter) 0; font-size: clamp(3.5r
   .life-pair h3 { font-size: 2.25rem; }
   .life-pair article div p { margin-top: var(--space-xs); }
   .rally { max-height: 32svh; }
+}
+
+/* Upright screens: the note moves up the mat, clear of the gloves. */
+@media (max-aspect-ratio: 9/10) {
+  .hero { --name: min(23.5vw, 22svh); }
+  .hero-name { top: calc(72px + 5svh); }
+  .hero-note { width: min(26rem, 84vw); margin-left: calc(min(26rem, 84vw) / -2); bottom: 23svh; }
+}
+@media (max-aspect-ratio: 9/10) and (max-height: 45rem) {
+  .hero-note { gap: var(--space-sm); bottom: 16svh; }
+  .hero-note p { font-size: 1rem; }
+  .hero-actions { flex-wrap: nowrap; }
+  .hero-actions .btn { padding-inline: var(--space-md); }
+}
+/* A phone on its side: the sentence takes one line. */
+@media (min-aspect-ratio: 9/10) and (max-height: 32rem) {
+  .hero { --name: 25svh; min-height: 340px; }
+  .hero-note { width: 30rem; margin-left: -15rem; bottom: 4svh; gap: var(--space-xs); }
+  .hero-note p { max-width: none; font-size: 0.9375rem; }
 }
 
 /* A phone on its side is too short to hold the text and the screens at once. */

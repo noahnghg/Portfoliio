@@ -93,8 +93,8 @@ export const projects: Project[] = [
     live: true,
     link: { href: "https://apartment-404.onrender.com", label: "Play it live" },
     summary:
-      "A first-person mystery for two people on two laptops. One of you is in the flat today, the other is in the same flat in 1994, and you solve it by telling each other what you see. The rooms are built in Three.js, and a Go server keeps both players in sync.",
-    stack: ["TypeScript", "Three.js", "Go"],
+      "A first-person mystery for two people on two laptops. One of you is in the flat today, the other is in the same flat in 1994, and you solve it by telling each other what you see. The rooms are built in Three.js, collisions run on Rapier, a physics engine written in Rust, and a Go server keeps both players in sync.",
+    stack: ["TypeScript", "Three.js", "Rapier (Rust)", "Go"],
     screens: [
       { src: "/work/apartment404-1.webp", alt: "The flat in 1994: lamps on, a red sofa and a city at night in the window" },
       { src: "/work/apartment404-2.webp", alt: "The same room today, by flashlight: peeling walls and a boarded-up window" },

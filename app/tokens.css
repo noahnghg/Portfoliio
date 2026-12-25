@@ -1,6 +1,6 @@
-/* Hallmark · redesign: full · theme: custom · idea: "a wall of cubes solves itself into the name" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
+/* Hallmark · redesign: full · theme: custom · idea: "the hero is a boxing ring seen through the eyes of a boxer" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
 :root {
-  /* Dark navy and sky blue. Everything louder comes from the cube, the logos and the product screens. */
+  /* Dark navy and sky blue. Everything louder comes from the gloves, the logos and the product screens. */
   --color-base: oklch(26% 0.082 262);
   --color-blue: oklch(45% 0.145 258);
   --color-sky: oklch(81% 0.115 232);
@@ -14,20 +14,8 @@
   --color-text-2: oklch(40% 0.045 260);
   --color-on-dark-2: oklch(86% 0.03 240);
 
-  /* The cube, with the usual six colours in their usual places. */
-  --cube-body: oklch(14% 0.03 264);
-  --cube-up: oklch(98% 0.008 240);
-  --cube-front: oklch(72% 0.145 238);
-  --cube-right: oklch(60% 0.215 27);
-  --cube-down: oklch(88% 0.175 98);
-  --cube-back: oklch(66% 0.17 150);
-  --cube-left: oklch(73% 0.175 52);
-
-  /* The hero wall: four navy stickers, near enough in value for the name to stand clear. */
-  --wall-1: oklch(23% 0.075 263);
-  --wall-2: oklch(28.5% 0.092 262);
-  --wall-3: oklch(34.5% 0.112 260);
-  --wall-4: oklch(41% 0.13 258);
+  /* The halftone light in the hall behind the ring. */
+  --ring-dots: oklch(37% 0.125 260);
 
   /* Colours that belong to the things shown. */
   --color-olg-blue: oklch(54% 0.14 253);
