@@ -49,6 +49,10 @@ export type Project = {
   link?: { href: string; label: string };
   summary: string;
   stack: string[];
+  /** Real product screens, in the order the scroll shows them. */
+  screens: { src: string; alt: string }[];
+  /** Which side the screens sit on, how far they zoom in, and towards what. */
+  view: { side: "right" | "left"; zoom: number; origin: string };
 };
 
 export const projects: Project[] = [
@@ -60,6 +64,13 @@ export const projects: Project[] = [
     summary:
       "Turns your notes into a study partner. It asks Socratic questions, builds quizzes and flashcards, and gives feedback, with Gemini in the cloud or Ollama on your own machine.",
     stack: ["TypeScript", "React", "Gemini", "Ollama"],
+    screens: [
+      { src: "/work/deepnotes-1.webp", alt: "Deep Notes in Obsidian, asking questions beside a lecture note on algorithms" },
+      { src: "/work/deepnotes-2.webp", alt: "A follow-up question that goes deeper into an answer" },
+      { src: "/work/deepnotes-3.webp", alt: "The session scored, with feedback on each answer" },
+      { src: "/work/deepnotes-4.webp", alt: "A review being scheduled from the session" },
+    ],
+    view: { side: "right", zoom: 1.55, origin: "100% 22%" },
   },
   {
     name: "WiseXpense",
@@ -68,19 +79,13 @@ export const projects: Project[] = [
     summary:
       "Listens to connected Canadian bank accounts and streams back plain-language spending insights moments after new transactions land.",
     stack: ["Go", "Kafka", "gRPC", "React"],
-  },
-  {
-    name: "CoFocus",
-    kind: "Team collaboration",
-    summary: "A shared home for workspaces, channels and messages, with a release pipeline that tests and ships itself.",
-    stack: ["TypeScript", "PostgreSQL", "Docker"],
-  },
-  {
-    name: "CampusPlug",
-    kind: "Student marketplace",
-    link: { href: "https://github.com/noahnghg/CampusPlug", label: "Source" },
-    summary: "A marketplace for University of Calgary students, with a small recommender that surfaces what you are likely to want.",
-    stack: ["Python", "Flask", "React", "MySQL"],
+    screens: [
+      { src: "/work/wisexpense-1.webp", alt: "WiseXpense overview with sample data: this month's spending told as a story" },
+      { src: "/work/wisexpense-2.webp", alt: "Transactions with notes on pacing and subscriptions" },
+      { src: "/work/wisexpense-3.webp", alt: "Budgets by category" },
+      { src: "/work/wisexpense-4.webp", alt: "Savings goals and their progress" },
+    ],
+    view: { side: "left", zoom: 1.06, origin: "50% 0%" },
   },
 ];
 
