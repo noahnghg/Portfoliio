@@ -10,7 +10,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  *  [data-in]      gets .in once, when it arrives on screen; CSS does the rest
  *  [data-case]    the product screens advance with the scroll
  *  [data-replay]  plays its entrance again when pressed
- *  [data-clock]   the time in Toronto
  *  [data-copy]    copies its value
  */
 export default function Motion() {
@@ -59,12 +58,6 @@ export default function Motion() {
       ScrollTrigger.create({ trigger: el, start: "top 36px", end: "bottom 36px", onToggle: (t) => { if (t.isActive && bar) bar.dataset.on = el.dataset.tone; } })
     );
 
-    const clocks = document.querySelectorAll<HTMLElement>("[data-clock]");
-    const tf = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit" });
-    const tick = () => clocks.forEach((c) => { c.textContent = tf.format(new Date()); });
-    tick();
-    const clock = window.setInterval(tick, 15000);
-
     document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
       const label = btn.textContent;
       let t = 0;
@@ -77,7 +70,7 @@ export default function Motion() {
     });
 
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
-    return () => { off.abort(); io.disconnect(); mm.revert(); tones.forEach((t) => t.kill()); window.clearInterval(clock); };
+    return () => { off.abort(); io.disconnect(); mm.revert(); tones.forEach((t) => t.kill()); };
   }, []);
 
   return null;

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Mark from "./Mark";
-import Cube from "./_components/Cube";
+import CubeWall from "./_components/CubeWall";
 import Motion from "./_components/Motion";
 import { CompanyLogo, Tech } from "./_components/Logos";
 import { techIcons } from "./icons";
@@ -15,15 +15,6 @@ const sections = [
   { href: "#work", label: "Work" },
   { href: "#contact", label: "Contact" },
 ];
-
-/** Letters rise one by one; assistive tech reads the full name instead. */
-function Letters({ word, from }: { word: string; from: number }) {
-  return (
-    <span className="name-word">
-      {[...word].map((c, n) => <span key={n} style={i(from + n)}>{c}</span>)}
-    </span>
-  );
-}
 
 /** A rally over the net, seen from the side. */
 function Rally() {
@@ -56,23 +47,15 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ───────── Hero: the cube ───────── */}
+      {/* ───────── Hero: a wall of cubes that spells the name ───────── */}
       <section id="top" className="hero" data-tone="navy">
-        <Cube />
-        <p className="cube-hint enter" style={i(3)} aria-hidden="true">Swipe a row to turn it</p>
-        <div className="container hero-copy">
-          <h1 className="name">
-            <span className="visually-hidden">Hong Anh Khoa (Noah) Nguyen</span>
-            <span className="name-row" aria-hidden="true"><Letters word="Noah" from={0} /> <Letters word="Nguyen" from={4} /></span>
-          </h1>
-          <div className="hero-side">
-            <p className="hero-line enter" style={i(0)}>
-              I build distributed systems, retrieval engines and AI agents that hold up under real load.
-            </p>
-            <div className="hero-actions enter" style={i(1)}>
-              <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
-              <a href="/resume.pdf" className="btn btn-line" {...ext}>Résumé (PDF)</a>
-            </div>
+        <CubeWall />
+        <h1 className="hero-name">Noah Nguyen</h1>
+        <div className="hero-note enter" style={i(0)}>
+          <p>I build distributed systems, retrieval engines and AI agents that hold up under real load.</p>
+          <div className="hero-actions">
+            <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
+            <a href="/resume.pdf" className="btn btn-line" {...ext}>Résumé (PDF)</a>
           </div>
         </div>
       </section>
@@ -182,27 +165,23 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ───────── Contact ───────── */}
-        <section id="contact" className="contact" data-tone="sky">
-          <div className="container">
-            <h2 data-in>Open to software and AI engineering roles.</h2>
-            <div className="contact-mail">
-              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-              <button type="button" className="btn btn-line" data-copy={EMAIL}>Copy email</button>
-            </div>
-            <ul className="contact-links">
-              <li><a href={PHONE.href}>{PHONE.label}</a></li>
-              {socials.map((s) => <li key={s.href}><a href={s.href} {...ext}>{s.long}</a></li>)}
-            </ul>
-          </div>
-        </section>
       </main>
 
-      <footer className="footer" data-tone="navy">
+      {/* ───────── Contact: one screen, and the end of the page ───────── */}
+      <footer id="contact" className="contact" data-tone="sky">
         <div className="container">
-          <span>© 2026 Hong Anh Khoa (Noah) Nguyen</span>
-          <span>Toronto <span data-clock /></span>
-          <a href="#top">Back to top</a>
+          <h2 data-in>Open to software and AI engineering roles.</h2>
+          <div className="contact-mail">
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <button type="button" className="btn btn-line" data-copy={EMAIL}>Copy email</button>
+          </div>
+          <div className="contact-end">
+            <ul>
+              {socials.map((s) => <li key={s.href}><a href={s.href} {...ext}>{s.label}</a></li>)}
+              <li><a href={PHONE.href}>{PHONE.label}</a></li>
+            </ul>
+            <p>© 2026 Hong Anh Khoa (Noah) Nguyen</p>
+          </div>
         </div>
       </footer>
     </>

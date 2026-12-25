@@ -1,4 +1,4 @@
-/* Hallmark · redesign: full · theme: custom · idea: "a cube solves itself and the page falls into place" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
+/* Hallmark · redesign: full · theme: custom · idea: "a wall of cubes solves itself into the name" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
 :root {
   /* Dark navy and sky blue. Everything louder comes from the cube, the logos and the product screens. */
   --color-base: oklch(26% 0.082 262);
@@ -23,6 +23,12 @@
   --cube-back: oklch(66% 0.17 150);
   --cube-left: oklch(73% 0.175 52);
 
+  /* The hero wall: four navy stickers, near enough in value for the name to stand clear. */
+  --wall-1: oklch(23% 0.075 263);
+  --wall-2: oklch(28.5% 0.092 262);
+  --wall-3: oklch(34.5% 0.112 260);
+  --wall-4: oklch(41% 0.13 258);
+
   /* Colours that belong to the things shown. */
   --color-olg-blue: oklch(54% 0.14 253);
   --color-olg-red: oklch(58% 0.225 25);
@@ -36,7 +42,6 @@
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  --text-name: clamp(3.75rem, min(10.2vw, 24svh), 12rem);
   --text-section: clamp(2.75rem, 6.4vw, 7rem);
   --text-statement: clamp(1.75rem, 3.5vw, 3.75rem);
   --text-title: clamp(1.875rem, 3vw, 3.25rem);

@@ -2,9 +2,8 @@ export const EMAIL = "noahnghgwork@gmail.com";
 export const PHONE = { href: "tel:+18255593010", label: "+1 (825) 559-3010" };
 
 export const socials = [
-  { href: "https://www.linkedin.com/in/noahnghg", label: "LinkedIn", long: "linkedin.com/in/noahnghg" },
-  { href: "https://github.com/noahnghg", label: "GitHub", long: "github.com/noahnghg" },
-  { href: "https://noahnghg.dev", label: "noahnghg.dev", long: "noahnghg.dev" },
+  { href: "https://www.linkedin.com/in/noahnghg", label: "LinkedIn" },
+  { href: "https://github.com/noahnghg", label: "GitHub" },
 ];
 
 export const intro =
@@ -89,19 +88,35 @@ export const projects: Project[] = [
     view: { tone: "sky", side: "left", zoom: 1, origin: "0% 0%", focus: "0% 0" },
   },
   {
+    name: "Apartment 404",
+    kind: "Two-player browser mystery",
+    live: true,
+    link: { href: "https://apartment-404.onrender.com", label: "Play it live" },
+    summary:
+      "A first-person mystery for two people on two laptops. One of you is in the flat today, the other is in the same flat in 1994, and you solve it by telling each other what you see. The rooms are built in Three.js, and a Go server keeps both players in sync.",
+    stack: ["TypeScript", "Three.js", "Go"],
+    screens: [
+      { src: "/work/apartment404-1.webp", alt: "The flat in 1994: lamps on, a red sofa and a city at night in the window" },
+      { src: "/work/apartment404-2.webp", alt: "The same room today, by flashlight: peeling walls and a boarded-up window" },
+      { src: "/work/apartment404-3.webp", alt: "The other side of the flat today, dark and covered in dust" },
+      { src: "/work/apartment404-4.webp", alt: "The same side in 1994, warm and lit" },
+    ],
+    view: { tone: "ink", side: "right", zoom: 1, origin: "0% 0%", focus: "50% 0" },
+  },
+  {
     name: "WiseXpense",
-    kind: "Personal finance engine",
+    kind: "Personal finance, on your own machine",
     link: { href: "https://github.com/noahnghg/WiseXpense", label: "Source" },
     summary:
-      "Listens to connected Canadian bank accounts and streams back plain-language spending insights moments after new transactions land.",
-    stack: ["Go", "Kafka", "gRPC", "React"],
+      "A money manager that runs entirely on your own computer. It reads your bank transactions, keeps them in a local SQLite file, and tells you what happened, why it matters and the one thing worth doing about it. No hosting, no sign-up, no login.",
+    stack: ["Go", "gRPC", "SQLite", "Docker"],
     screens: [
       { src: "/work/wisexpense-1.webp", alt: "WiseXpense overview with sample data: this month's spending told as a story" },
       { src: "/work/wisexpense-2.webp", alt: "Transactions with notes on pacing and subscriptions" },
       { src: "/work/wisexpense-3.webp", alt: "Budgets by category" },
       { src: "/work/wisexpense-4.webp", alt: "Savings goals and their progress" },
     ],
-    view: { tone: "blue", side: "right", zoom: 1, origin: "0% 0%", focus: "9% 0" },
+    view: { tone: "blue", side: "left", zoom: 1, origin: "0% 0%", focus: "9% 0" },
   },
 ];
 
