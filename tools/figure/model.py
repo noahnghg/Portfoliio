@@ -1,5 +1,6 @@
 """Stylised 3D figure: solids are distance fields, meshed with marching cubes, then skinned to a small skeleton."""
 import numpy as np, json, struct, sys
+from scipy.ndimage import gaussian_filter, map_coordinates
 from skimage.measure import marching_cubes
 F=np.float32
 V=lambda *a: np.array(a,dtype=F)
@@ -29,15 +30,21 @@ def Rz(d): c,s=np.cos(np.radians(d)),np.sin(np.radians(d)); return np.array([[c,
 def mirror(P): Q=P.copy(); Q[...,0]=np.abs(Q[...,0]); return Q
 def step(e0,e1,x): t=np.clip((x-e0)/(e1-e0),0,1); return t*t*(3-2*t)
 
-def mesh(f,lo,hi,h):
+def mesh(f,lo,hi,h,soft=0):
+    """`soft` blurs the field by that many grid steps, which rounds creases and takes the ripples out of the shading."""
     lo=V(*lo); hi=V(*hi); n=np.ceil((hi-lo)/h).astype(int)+1
     ax=[lo[i]+h*np.arange(n[i],dtype=F) for i in range(3)]
     vals=np.empty(n,F)
     for i in range(0,n[0],24):
         G=np.stack(np.meshgrid(ax[0][i:i+24],ax[1],ax[2],indexing='ij'),-1).astype(F)
         vals[i:i+24]=f(G)
-    v,t,_,_=marching_cubes(vals,0,spacing=(h,h,h)); v=(v+lo).astype(F)
-    e=h*.5; g=np.stack([f(v+V(*(e if j==k else 0 for j in range(3))))-f(v-V(*(e if j==k else 0 for j in range(3)))) for k in range(3)],-1)
+    if soft: vals=gaussian_filter(vals,soft,mode='nearest')
+    v,t,_,_=marching_cubes(vals,0,spacing=(h,h,h))
+    if soft:
+        at=(v/h).T; g=np.stack([map_coordinates(d,at,order=1,mode='nearest') for d in np.gradient(vals)],-1)
+    v=(v+lo).astype(F)
+    e=h*.5
+    if not soft: g=np.stack([f(v+V(*(e if j==k else 0 for j in range(3))))-f(v-V(*(e if j==k else 0 for j in range(3)))) for k in range(3)],-1)
     g/=np.maximum(np.linalg.norm(g,axis=-1,keepdims=True),1e-6)
     # keep faces pointing outwards
     a,b,c=v[t[:,0]],v[t[:,1]],v[t[:,2]]
@@ -51,8 +58,8 @@ HIP=V(.082,.735,0); KN=V(.092,.405,.006); AN=V(.098,.085,-.012)
 BONES=[('hips',None,V(0,.76,0)),('spine','hips',V(0,.88,0)),('chest','spine',V(0,1.02,0)),('neck','chest',V(0,1.215,-.01)),('head','neck',V(0,1.29,0))]
 for s,n in ((1,'L'),(-1,'R')):
     m=V(s,1,1)
-    BONES+=[('clav'+n,'chest',V(.05,1.165,0)*m),('arm'+n,'clav'+n,SH*m),('fore'+n,'arm'+n,EL*m),('hand'+n,'fore'+n,WR*m),
-            ('thigh'+n,'hips',HIP*m),('shin'+n,'thigh'+n,KN*m),('foot'+n,'shin'+n,AN*m)]
+    BONES+=[('clav'+n,'chest',V(.05,1.165,0)*m),('arm'+n,'clav'+n,SH*m),('fore'+n,'arm'+n,EL*m),('elbow'+n,'arm'+n,EL*m),('hand'+n,'fore'+n,WR*m),
+            ('thigh'+n,'hips',HIP*m),('shin'+n,'thigh'+n,KN*m),('knee'+n,'thigh'+n,KN*m),('foot'+n,'shin'+n,AN*m)]
 BI={b[0]:i for i,b in enumerate(BONES)}
 def rigid(bone): return lambda v:{bone:np.ones(len(v),F)}
 def trunk(v):
@@ -68,17 +75,17 @@ def limbs(v,arm=True,leg=True,thick=0):
             t=(q-SH)@AD; near=(sleeve(q) if thick else arms(q))-(trunkcoat(q) if thick else torso(q))   # below 0 on the arm, above 0 on the trunk
             k=step(-.045,.060,t)*step(.012,-.030,near)*side
             for b in list(w): out[b]=out[b]*(1-k)
-            e=step(-.045,.045,t-.235); h=step(-.012,.02,t-.46)
-            out['arm'+n]=k*(1-e); out['fore'+n]=k*e*(1-h); out['hand'+n]=k*e*h
+            e=np.clip((t-.235)/.13+.5,0,1); h=step(-.012,.02,t-.46); up=np.clip(1-2*e,0,1); lo=np.clip(2*e-1,0,1); up,lo=step(0,1,up),step(0,1,lo)
+            out['arm'+n]=k*up; out['elbow'+n]=k*(1-up-lo); out['fore'+n]=k*lo*(1-h); out['hand'+n]=k*lo*h
         if leg:
             y=q[:,1]; k=(1-step(.66,.79,y+ .0*q[:,0]))*side
             for b in list(w): out[b]=out[b]*(1-k)
-            e=1-step(.35,.46,y); f=1-step(.075,.125,y)
-            out['thigh'+n]=k*(1-e); out['shin'+n]=k*e*(1-f); out['foot'+n]=k*e*f
+            e=np.clip((.405-y)/.17+.5,0,1); f=1-step(.075,.125,y); up=step(0,1,np.clip(1-2*e,0,1)); lo=step(0,1,np.clip(2*e-1,0,1))
+            out['thigh'+n]=k*up; out['knee'+n]=k*(1-up-lo); out['shin'+n]=k*lo*(1-f); out['foot'+n]=k*lo*f
     return out
 parts=[]
-def add(name,mat,f,lo,hi,h,weights,ratio=.2,uv=None):
-    v,n,t=mesh(f,lo,hi,h); w=weights(v); W=np.zeros((len(v),len(BONES)),F)
+def add(name,mat,f,lo,hi,h,weights,ratio=.2,uv=None,soft=1.2):
+    v,n,t=mesh(f,lo,hi,h,soft); w=weights(v); W=np.zeros((len(v),len(BONES)),F)
     for b,x in w.items(): W[:,BI[b]]+=x
     idx=np.argsort(-W,1)[:,:4]; ww=np.take_along_axis(W,idx,1); ww/=np.maximum(ww.sum(1,keepdims=True),1e-6)
     parts.append(dict(name=name,mat=mat,v=v,n=n,t=t,j=idx.astype(np.uint8),w=ww,uv=None if uv is None else uv(v),ratio=ratio)); print(name,len(v),len(t),flush=True)
@@ -126,14 +133,14 @@ def layer(P,n,grow,lift,swirl,seed):
     q=P.copy(); low=np.minimum(0,y-1.545); q[...,1]=y-low*.55                  # below the temples it hangs straight
     wob=.0055*(np.sin(phi*3+y*31+seed)+np.sin(phi*5-y*47+seed*2)*.7)*step(1.50,1.60,y)
     d=ell(q,(.002,1.536,-.014),(.149+grow,.146+grow*1.5,.158+grow))-wob
-    ridge=(1-np.abs(u)**2.2)*.0105*out*wide-.006*out
-    strand=.0013*np.cos(u*7.5+k*1.7)*out
+    ridge=np.cos(u*np.pi/2)**.8*.0120*out*wide-.007*out
+    strand=.0009*np.cos(u*6.3+k*1.7)*out*(1-u*u)
     near=step(.06,0,y-hem)
-    return smax(d-ridge-strand+.013*near,(hem+tip-y)*.8,.007)
+    return smax(d-ridge-strand+.013*near,(hem+tip-y)*.8,.010)
 def hair(P):
     d=layer(P,25,.000,.000,3.2,3)
-    d=smin(d,layer(P,21,.0075,.036,4.0,9),.004)
-    d=smin(d,layer(P,17,.0140,.078,4.6,21),.004)
+    d=smin(d,layer(P,21,.0075,.036,4.0,9),.010)
+    d=smin(d,layer(P,17,.0140,.078,4.6,21),.010)
     # a few loose locks break the outline
     for a,b,c,rr in [((.0,1.690,.01),(-.05,1.722,.05),(-.095,1.672,.085),.015),((.03,1.690,.0),(.075,1.722,.03),(.118,1.668,.045),.015),((.0,1.695,-.03),(-.055,1.722,-.03),(-.112,1.672,-.035),.015),
                      ((.03,1.695,-.03),(.07,1.716,-.07),(.095,1.662,-.10),.014),((.02,1.690,.03),(.005,1.720,.085),(-.035,1.655,.135),.016),((-.01,1.695,-.05),(-.03,1.712,-.11),(-.05,1.655,-.145),.014)]:
@@ -152,18 +159,17 @@ def torso(P):
     return d
 def arms(P,g=0):
     Q=mirror(P)
-    d=ell(Q,SH+V(.004,-.012,0),(.056,.062,.056))
-    d=smin(d,cap(Q,arm_pt(.03),arm_pt(.215),.046,.036),.03)
-    d=smin(d,ell(Q,arm_pt(.12)+V(0,0,.012),(.036,.060,.036),Rz(26.7)),.02)
-    d=smin(d,cap(Q,arm_pt(.235),arm_pt(.30),.036,.040),.025)
-    d=smin(d,cap(Q,arm_pt(.30),arm_pt(.46),.040,.026),.025)
+    d=ell(Q,SH+V(.002,-.014,0),(.055,.062,.055))
+    d=smin(d,cap(Q,arm_pt(.03),arm_pt(.235),.047,.0375),.045)
+    d=smin(d,ell(Q,arm_pt(.115)+V(0,0,.008),(.040,.085,.040),Rz(26.7)),.03)
+    d=smin(d,cap(Q,arm_pt(.235),arm_pt(.455),.0385,.027),.04)
+    d=smin(d,ell(Q,arm_pt(.305),(.041,.080,.040),Rz(26.7)),.035)
     return d-g
 def legs(P):
     Q=mirror(P)
-    d=cap(Q,HIP+V(0,.02,0),KN+V(0,.02,0),.076,.052)
-    d=smin(d,cap(Q,KN,KN+V(0,-.1,-.012),.047,.050),.03)
-    d=smin(d,cap(Q,KN+V(0,-.1,-.012),AN,.050,.034),.03)
-    return d
+    d=cap(Q,HIP+V(0,.02,0),KN,.076,.050)
+    d=smin(d,cap(Q,KN,AN,.049,.036),.05)
+    return smin(d,ell(Q,(KN+AN)/2+V(0,.055,-.012),(.049,.105,.050)),.045)
 def skin_box(P): return smin(smin(smin(torso(P),arms(P),.035),neck(P),.045),legs(P),.03)
 def tank(P):
     Q=mirror(P); d=smin(torso(P),arms(P),.035)-.007
@@ -172,11 +178,12 @@ def tank(P):
     return smax(d,.80-P[...,1],.004)
 def shorts(P):
     Q=mirror(P)
-    leg=cap(Q,(.088,.76,-.002),(.112,.44,.004),.098,.116)
-    d=smin(ell(P,(0,.79,-.002),(.146,.10,.110)),leg,.035)
-    folds=.0035*np.sin(P[...,0]*95+np.sin(P[...,1]*22)*1.3)*step(.72,.5,P[...,1])
-    d=smax(d+folds,.485-P[...,1],.006); d=smax(d,P[...,1]-.845,.005)
-    return smax(d,-(cap(Q,(.10,.60,0),(.112,.40,.004),.088,.104)),.006)
+    leg=cap(Q,(.080,.76,-.002),(.110,.45,.004),.088,.094)
+    d=smin(ell(P,(0,.795,-.002),(.146,.095,.110)),leg,.05)
+    d=np.where(P[...,1]<.62,smax(d,.010-Q[...,0],.022),d)                      # two legs, not a skirt
+    folds=.0028*np.sin(P[...,0]*70+np.sin(P[...,1]*18)*1.2)*step(.70,.52,P[...,1])
+    d=smax(d+folds,.495-P[...,1],.016); d=smax(d,P[...,1]-.845,.005)
+    return smax(d,-(cap(Q,(.10,.58,0),(.110,.42,.004),.064,.076)),.008)
 def band(P): return smax(ell(P,(0,.835,-.002),(.146,.30,.108))-.004,np.abs(P[...,1]-.848)-.021,.006)
 def stripe(P):
     Q=mirror(P); d=shorts(P)-.0035
@@ -292,16 +299,16 @@ def lens(P):
 
 if __name__=='__main__':
     B=((-.17,1.27,-.17),(.17,1.67,.18))
-    add('head','face',lambda P:smin(face(P),smax(neck(P),1.30-P[...,1],.01),.03),B[0],B[1],.0032,rigid('head'),.35,faceuv)
-    add('hair','hair',hair,(-.2,1.32,-.23),(.2,1.76,.23),.0034,rigid('head'),.5)
-    add('silver','silver',silver,(-.12,1.41,.09),(.12,1.50,.18),.0016,rigid('head'),.12)
-    add('brow','ink',brow,(-.15,1.45,-.04),(.15,1.51,.18),.0022,rigid('head'),.2)
-    add('lens','lens',lens,(-.11,1.42,.13),(.11,1.50,.175),.0016,rigid('head'),.02)
+    add('head','face',lambda P:smin(face(P),smax(neck(P),1.30-P[...,1],.01),.03),B[0],B[1],.0032,rigid('head'),.35,faceuv,soft=1.0)
+    add('hair','hair',hair,(-.2,1.32,-.23),(.2,1.76,.23),.0029,rigid('head'),.42,soft=1.7)
+    add('silver','silver',silver,(-.12,1.41,.09),(.12,1.50,.18),.0016,rigid('head'),.12,soft=0)
+    add('brow','ink',brow,(-.15,1.45,-.04),(.15,1.51,.18),.0022,rigid('head'),.2,soft=0)
+    add('lens','lens',lens,(-.11,1.42,.13),(.11,1.50,.175),.0016,rigid('head'),.02,soft=0)
     # boxer
     full=((-.46,0,-.17),(.46,1.33,.2))
-    add('b_skin','skin',lambda P:smax(skin_box(P),P[...,1]-1.325,.004),full[0],full[1],.0065,limbs,.25)
+    add('b_skin','skin',lambda P:smax(skin_box(P),P[...,1]-1.325,.004),full[0],full[1],.0065,limbs,.25,soft=1.8)
     add('b_tank','tank',tank,(-.2,.78,-.14),(.2,1.27,.14),.0045,trunk_w:=lambda v:limbs(v,leg=False),.25)
-    add('b_shorts','shorts',shorts,(-.26,.46,-.16),(.26,.87,.16),.0055,lambda v:limbs(v,arm=False),.25)
+    add('b_shorts','shorts',shorts,(-.26,.46,-.16),(.26,.87,.16),.0055,lambda v:limbs(v,arm=False),.25,soft=1.4)
     add('b_band','white',band,(-.18,.81,-.14),(.18,.89,.14),.005,lambda v:limbs(v,arm=False),.2)
     add('b_stripe','white',stripe,(-.26,.46,-.05),(.26,.84,.05),.0045,lambda v:limbs(v,arm=False),.2)
     add('b_boots','white',boots,(-.19,0,-.11),(.19,.23,.17),.005,lambda v:limbs(v,arm=False),.25)
@@ -312,17 +319,17 @@ if __name__=='__main__':
     add('b_cuffband','sky',cuffband,(-.52,.62,-.08),(.52,.86,.08),.0045,handy,.2)
     # computer scientist
     add('d_neck','skin',lambda P:smax(smax(neck(P),1.15-P[...,1],.01),P[...,1]-1.325,.004),(-.08,1.13,-.09),(.08,1.34,.08),.006,trunk,.3)
-    add('d_hand','skin',hand,(-.55,.56,-.08),(.55,.82,.09),.0032,handy,.3)
+    add('d_hand','skin',hand,(-.55,.56,-.08),(.55,.82,.09),.0032,handy,.3,soft=1.0)
     wide=lambda v:limbs(v,leg=False,thick=1)
-    add('d_hoodie','hoodie',hoodie,(-.46,.72,-.17),(.46,1.27,.17),.0055,wide,.3)
-    add('d_rib','rib',rib,(-.45,.69,-.16),(.45,.84,.16),.004,wide,.25)
-    add('d_hood','hoodie',hood,(-.16,1.08,-.19),(.16,1.31,.14),.005,lambda v:{'chest':np.ones(len(v),F)},.3)
+    add('d_hoodie','hoodie',hoodie,(-.46,.72,-.17),(.46,1.27,.17),.0055,wide,.3,soft=2.0)
+    add('d_rib','rib',rib,(-.45,.69,-.16),(.45,.84,.16),.004,wide,.25,soft=0.7)
+    add('d_hood','hoodie',hood,(-.16,1.08,-.19),(.16,1.31,.14),.005,lambda v:{'chest':np.ones(len(v),F)},.3,soft=1.8)
     add('d_pocket','hoodie',pocket,(-.13,.76,.03),(.13,.95,.18),.004,wide,.2)
-    add('d_cords','white',cords,(-.06,1.03,.09),(.06,1.19,.15),.0026,lambda v:{'chest':np.ones(len(v),F)},.25)
-    add('d_pants','pants',pants,(-.22,.04,-.14),(.22,.87,.14),.006,lambda v:limbs(v,arm=False),.25)
+    add('d_cords','white',cords,(-.06,1.03,.09),(.06,1.19,.15),.0026,lambda v:{'chest':np.ones(len(v),F)},.25,soft=0)
+    add('d_pants','pants',pants,(-.22,.04,-.14),(.22,.87,.14),.006,lambda v:limbs(v,arm=False),.25,soft=2.0)
     add('d_shoes','white',shoes,(-.18,0,-.09),(.18,.13,.18),.0045,lambda v:limbs(v,arm=False),.25)
     add('d_soles','sole',soles,(-.18,-.02,-.11),(.18,.05,.19),.005,lambda v:limbs(v,arm=False),.2)
-    add('d_laces','ink',collar,(-.15,.07,.04),(.15,.11,.10),.0025,lambda v:limbs(v,arm=False),.2)
+    add('d_laces','ink',collar,(-.15,.07,.04),(.15,.11,.10),.0025,lambda v:limbs(v,arm=False),.2,soft=0)
     
     # ---------- write a .glb ----------
     buf=bytearray(); views=[]; acc=[]

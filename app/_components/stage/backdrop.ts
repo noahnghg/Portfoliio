@@ -1,7 +1,7 @@
 /** The boxing ring behind the figure, on a 2D canvas: hall lights, posts, four ropes that shake, and the mat. */
 
 type Shake = { x: number; start: number; force: number };
-type Burst = { x: number; y: number; start: number; size: number; spin: number };
+type Burst = { x: number; y: number; start: number; size: number; spin: number; fill: string };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export type Backdrop = {
@@ -99,8 +99,8 @@ export function createBackdrop(canvas: HTMLCanvasElement): Backdrop | null {
     }
   };
   const drawBursts = (now: number) => {
-    ctx.fillStyle = colour.line;
     bursts = bursts.filter((b) => {
+      ctx.fillStyle = b.fill;
       const t = Math.max(0, now - b.start) / 260;
       if (t >= 1) return false;
       const r = b.size * (0.35 + 0.85 * (1 - (1 - t) ** 3)), inner = r * lerp(0.42, 0.98, t);
@@ -149,7 +149,7 @@ export function createBackdrop(canvas: HTMLCanvasElement): Backdrop | null {
     },
     hit(x, y, force, now) {
       shakes.push({ x: x / w, start: now, force });
-      bursts.push({ x, y, start: now, size: Math.max(110, Math.min(w, h) * 0.2) * force, spin: x * 0.01 });
+      bursts.push({ x, y, start: now, size: Math.max(110, Math.min(w, h) * 0.2) * force, spin: x * 0.01, fill: force < 0.6 ? colour.mat : colour.line });
     },
     still: () => !shakes.length && !bursts.length,
   };

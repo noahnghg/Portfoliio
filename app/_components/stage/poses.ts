@@ -64,3 +64,31 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
   for (const k of keys) out[k] = a[k].map((n, i) => n + (b[k][i] - n) * t);
   return out;
 }
+
+/**
+ * How quickly each part goes after its pose. Hips and feet lead, the chest follows and the head comes last, so
+ * a movement runs through the body instead of stopping dead at every pose.
+ */
+const pull: Record<keyof Pose, number> = {
+  hip: 26, hipTurn: 25, spine: 21, chest: 19, head: 19, wristL: 38, wristR: 38, elbowL: 20, elbowR: 20, fingersL: 22, fingersR: 22,
+  backL: 22, backR: 22, grip: 24, ankleL: 34, ankleR: 34, kneeL: 22, kneeR: 22, footL: 26, footR: 26,
+};
+const LOOSE = 0.78, STEP = 1 / 240;
+export function createFollower() {
+  let at: Record<keyof Pose, number[]> | null = null;
+  const speed = {} as Record<keyof Pose, number[]>;
+  return (to: Pose, dt: number): Pose => {
+    if (!at) {
+      at = {} as Record<keyof Pose, number[]>;
+      for (const k of keys) { at[k] = [...to[k]]; speed[k] = to[k].map(() => 0); }
+    }
+    for (let left = Math.min(dt, 0.1); left > 0; left -= STEP) {
+      const s = Math.min(STEP, left);
+      for (const k of keys) for (let n = 0; n < to[k].length; n++) {
+        speed[k][n] += (pull[k] ** 2 * (to[k][n] - at[k][n]) - 2 * LOOSE * pull[k] * speed[k][n]) * s;
+        at[k][n] += speed[k][n] * s;
+      }
+    }
+    return at;
+  };
+}

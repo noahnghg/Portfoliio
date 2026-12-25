@@ -97,13 +97,13 @@ export async function loadFigure(mark: Path2D) {
   const [hips, spine, chest, neck, head] = names.map(bone);
   head.scale.setScalar(1.2);
   const rest = hips.position.clone();
-  const limb = (a: string, b: string, c: string, bend: THREE.Vector3) => {
-    const upper = bone(a), lower = bone(b), end = bone(c), one = lower.position.clone(), two = end.position.clone();
+  const limb = (a: string, b: string, c: string, joint: string, bend: THREE.Vector3) => {
+    const upper = bone(a), lower = bone(b), end = bone(c), half = bone(joint), one = lower.position.clone(), two = end.position.clone();
     const dir = one.clone().normalize(), dir2 = two.clone().normalize();
-    return { upper, lower, end, a: one.length(), b: two.length(), dir, dir2, axis: dir.clone().cross(bend).normalize() };
+    return { upper, lower, end, half, a: one.length(), b: two.length(), dir, dir2, axis: dir.clone().cross(bend).normalize() };
   };
-  const arms = (["L", "R"] as const).map((s) => limb(`arm${s}`, `fore${s}`, `hand${s}`, new THREE.Vector3(0, 0, 1)));
-  const legs = (["L", "R"] as const).map((s) => limb(`thigh${s}`, `shin${s}`, `foot${s}`, new THREE.Vector3(0, 0, -1)));
+  const arms = (["L", "R"] as const).map((s) => limb(`arm${s}`, `fore${s}`, `hand${s}`, `elbow${s}`, new THREE.Vector3(0, 0, 1)));
+  const legs = (["L", "R"] as const).map((s) => limb(`thigh${s}`, `shin${s}`, `foot${s}`, `knee${s}`, new THREE.Vector3(0, 0, -1)));
   const clav = (["L", "R"] as const).map((s) => bone(`clav${s}`));
 
   /** Puts the whole skeleton into a pose. */
@@ -121,6 +121,8 @@ export async function loadFigure(mark: Path2D) {
       const q1 = align(l.dir, l.axis, first, axis), q2 = align(l.dir2, l.axis, second, axis);
       l.upper.quaternion.copy(parent).invert().multiply(q1);
       l.lower.quaternion.copy(q1).invert().multiply(q2);
+      /* The joint itself takes half the bend, which keeps elbows and knees round. */
+      l.half.quaternion.identity().slerp(l.lower.quaternion, 0.5);
       return q2;
     };
     for (const n of [0, 1] as const) {

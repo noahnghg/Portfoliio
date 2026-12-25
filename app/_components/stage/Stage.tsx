@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import type * as THREE from "three";
 import { createBackdrop } from "./backdrop";
 import type { Figure } from "./figure";
-import { mixPose, poses, type Pose } from "./poses";
+import { createLetters } from "./letters";
+import { createFollower, mixPose, poses, type Pose } from "./poses";
 import { encore, opening, poseAt, ramp, turnAt, type Cue, type Script } from "./script";
 
 /**
@@ -13,15 +14,10 @@ import { encore, opening, poseAt, ramp, turnAt, type Cue, type Script } from "./
  * WebGL is missing, the page simply opens without the performance.
  */
 
-type Four = [number, number, number, number];
-/** A letter's centre, and its spring: x, y, how far it is knocked back, and its angle. */
-type Letter = { el: HTMLElement; cx: number; cy: number; p: Four; v: Four };
 /** How much of the scene is in view, top to bottom, what height is in the middle, and how wide the lens is. */
 type Shot = { units: number; middle: number; lens: number };
-type Three = { figure: Figure; draw(pose: Pose, shot: Shot): void; resize(): void; lighten(): void; free(): void };
+type Three = { figure: Figure; draw(pose: Pose, shot: Shot): void; hand(side: "L" | "R"): [number, number]; resize(): void; lighten(): void; free(): void };
 
-const STIFF: Four = [210, 210, 190, 170];
-const DAMP: Four = [13, 13, 12, 11];
 const PATIENCE = 2600;
 const LENS = 26;
 
@@ -77,6 +73,11 @@ async function openStage(canvas: HTMLCanvasElement): Promise<Three> {
     figure,
     draw: (pose, shot) => place(figure, pose, shot),
     resize,
+    /** Where a hand is on the screen. */
+    hand(side) {
+      const at = figure.root.getObjectByName(`hand${side}`)!.getWorldPosition(new T.Vector3()).project(camera);
+      return [((at.x + 1) / 2) * canvas.clientWidth, ((1 - at.y) / 2) * canvas.clientHeight];
+    },
     /** For a device that cannot keep up: fewer pixels, no shadows. */
     lighten() { sharpness = 1; key.castShadow = false; resize(); },
     free() {
@@ -106,11 +107,13 @@ export default function Stage() {
     const typing = { on: 1, level: 1 };
     let stage: Three | null = null, gone = false;
     let w = 0, h = 0, shot: Shot = { units: 2.7, middle: 1, lens: LENS };
-    let letters: Letter[] = [];
+    const letters = createLetters(hero, (x, y) => back.hit(x, y, 0.42, performance.now()));
+    /** The mouse over the name, in pixels, while it moves there. */
+    let over: { x: number; y: number } | null = null;
     /** The performance that is running, how far in it is, and whether it is the opening. */
     let act: { script: Script; t: number; first: boolean; done: Set<number> } | null = null;
     let waiting = !reduced && root.classList.contains("intro") && window.scrollY < 40;
-    let opened = 0, arrive = 0, kick = 0, blinkAt = 2400;
+    let opened = 0, arrive = 0, drawn = 0, kick = 0, blinkAt = 2400;
 
     const measure = () => {
       w = canvas.clientWidth; h = canvas.clientHeight;
@@ -123,59 +126,39 @@ export default function Stage() {
       const top = bottom - h * (upright ? 0.01 : 0.12), foot = upright && note ? note.top - box.top - 10 : h * 0.93;
       const units = (1.29 * h) / Math.max(120, foot - top);
       shot = { units, middle: (foot / h - 0.5) * units - 0.075, lens: LENS };
-      letters = [...hero.querySelectorAll<HTMLElement>(".fighter > span")].map((el) => {
-        el.style.transform = "";
-        const r = el.getBoundingClientRect();
-        return { el, cx: r.left - box.left + r.width / 2, cy: r.top - box.top + r.height / 2, p: [0, 0, 0, 0], v: [0, 0, 0, 0] };
-      });
+      letters.measure();
       stage?.resize();
     };
 
-    /* ───── A punch lands on the name ───── */
-    const hit = (x: number, y: number, force: number) => {
-      const reach = Math.max(150, w * 0.17) * Math.sqrt(force);
-      for (const l of letters) {
-        const dx = l.cx - x, dy = l.cy - y, d = Math.hypot(dx, dy), k = Math.exp(-((d / reach) ** 2)) * force;
-        l.v[0] += (dx / (d + 60)) * k * 1500;
-        l.v[1] += (dy / (d + 60)) * k * 900 - k * 160;
-        l.v[2] += k * 7.5;
-        l.v[3] += (dx / (d + 60)) * k * 420 + (dy > 0 ? -90 : 90) * k;
-      }
+    /* ───── A punch lands ───── */
+    const blow = (x: number, y: number, force: number) => {
       back.hit(x, y, force, performance.now());
       kick = force;
     };
-    const spring = (dt: number) => {
-      for (const l of letters) {
-        for (let n = 0; n < 4; n++) { l.v[n] += (-STIFF[n] * l.p[n] - DAMP[n] * l.v[n]) * dt; l.p[n] += l.v[n] * dt; }
-        const still = l.v.every((v) => Math.abs(v) < 0.05) && l.p.every((p) => Math.abs(p) < 0.02);
-        l.el.style.transform = still ? "" : `translate(${l.p[0].toFixed(1)}px, ${l.p[1].toFixed(1)}px) rotate(${l.p[3].toFixed(2)}deg) scale(${Math.max(0.3, 1 - l.p[2]).toFixed(3)})`;
-      }
-    };
-    const middleOf = (line: number, along: number) => {
-      const r = hero.querySelectorAll(".fighter")[line].getBoundingClientRect(), box = hero.getBoundingClientRect();
-      return [r.left - box.left + r.width * along, r.top - box.top + r.height / 2] as const;
-    };
     const cue = (name: Cue) => {
       if (name === "boxer" || name === "coder") stage?.figure.wear(name);
-      if (name === "jab") { hero.classList.add("one"); hit(...middleOf(0, 0.66), 1.3); }
-      if (name === "cross") { hero.classList.add("two"); hit(...middleOf(1, 0.32), 1.3); }
-      if (name === "hook") hit(w * 0.4, h * 0.42, 1);
+      if (name === "boxer" && act && !act.first) letters.fallAway();
+      if (!stage) return;
+      if (name === "jab") { const at = stage.hand("L"); hero.classList.add("one"); letters.throwFrom(...at); blow(...at, 1.2); }
+      if (name === "cross") { hero.classList.add("two"); letters.dropIn(); blow(...stage.hand("R"), 1.2); }
+      if (name === "hook") { const at = stage.hand("L"); letters.flipFrom(at[0]); blow(...at, 1); }
+      if (name === "enter") letters.hop();
       if (name === "enter" && act?.first) { opened = 0.001; root.classList.replace("intro", "ready"); }
     };
 
     /* ───── Every frame ───── */
-    const seated: Pose = poses.sit;
+    const seated: Pose = poses.sit, follow = createFollower();
     /** The pose for this moment, with breathing, typing and a look towards the pointer laid over it. */
-    const present = (now: number): Pose => {
+    const present = (now: number, dt: number): Pose => {
       const t = act?.t ?? 0, beat = now / 1000;
-      const base = act ? poseAt(act.script.keys, t) : seated;
+      const base = follow(act ? poseAt(act.script.keys, t) : seated, dt);
       const calm = act ? ramp(act.script.laptop.open, act.script.laptop.open + 0.5, t) + (act.first ? 0 : 1 - ramp(0, 0.2, t)) : 1;
-      const boxing = act ? 1 - ramp(act.script.close[1] + 1, act.script.close[1] + 1.4, t) : 0;
+      const boxing = act ? 1 - ramp(act.script.turn - 0.1, act.script.turn + 0.3, t) : 0;
       const p = mixPose(base, base, 0);
       const add = (key: keyof Pose, by: readonly number[]) => { p[key] = p[key].map((n, i) => n + (by[i] ?? 0)); };
       if (boxing && t > act!.script.close[0] - 0.4) {
-        const hop = Math.abs(Math.sin(beat * 7.4)) * 0.018 * boxing;
-        add("hip", [Math.sin(beat * 3.7) * 0.012 * boxing, hop, 0]);
+        const hop = (0.5 - 0.5 * Math.cos(beat * 13)) * 0.022 * boxing;
+        add("hip", [Math.sin(beat * 6.5) * 0.012 * boxing, hop, 0]);
         add("wristL", [0, hop, 0]); add("wristR", [0, hop, 0]);
       }
       if (calm > 0) {
@@ -189,7 +172,7 @@ export default function Stage() {
       }
       return p;
     };
-    const setLaptop = (figure: Figure) => {
+    const setLaptop = (figure: Figure, pose: Pose) => {
       const { group, lid, screen, glow } = figure.laptop;
       let sat = 1, open = 1;
       if (act) {
@@ -198,7 +181,9 @@ export default function Stage() {
         sat = late ? ramp(land - 0.24, land + 0.2, t) : 1;
         open = late ? ramp(from, from + 0.38, t) : 1 - ramp(0, 0.2, t);
       }
-      group.position.set(-0.02 * (1 - sat), 0.985 + (0.213 - 0.985) * sat, 0.3 - 0.015 * sat);
+      /* It lies on his left palm first, then under both hands. */
+      const palm = pose.wristL[1] + 0.055, under = (pose.wristL[1] + pose.wristR[1]) / 2 - 0.049;
+      group.position.set(-0.02 * (1 - sat), sat === 1 && open === 1 ? 0.213 : Math.max(0.213, palm + (under - palm) * sat), 0.3 - 0.015 * sat);
       group.rotation.set(-0.03 * sat, 0.12 * (1 - sat), 0);
       lid.rotation.x = -1.565 + (0.3 + 1.565) * open;
       const on = act?.first ? ramp(act.script.end - 0.85, act.script.end - 0.6, act.t) : open;
@@ -228,40 +213,45 @@ export default function Stage() {
       }
       if (waiting || act?.first) back.state.lights = Math.min(1, back.state.lights + dt * 2.6);
       if (opened > 0 && opened < 1) { opened = Math.min(1, opened + dt / 0.8); back.state.open = 1 - (1 - opened) ** 3; }
-      spring(dt);
+      letters.step(dt, act ? null : over);
+      drawn += dt;
       const busy = !!act || !back.still() || opened < 1 || (Math.abs(pointer.x - pointer.px) > 0.01);
       /* When he only sits and types, half the frames are enough. */
       if (busy || tick++ % 2 === 0) {
         back.draw(now);
         if (stage) {
           if (now > blinkAt) { stage.figure.blink(true); if (now > blinkAt + 130) { stage.figure.blink(false); blinkAt = now + 1800 + Math.random() * 3200; } }
-          setLaptop(stage.figure);
+          const pose = present(now, drawn);
+          setLaptop(stage.figure, pose);
           stage.figure.root.rotation.y = act ? -turnAt(act.script.spins, act.t) * Math.PI * 2 : 0;
           let view = shot;
           if (act?.first) {
             /* Close on the boxer, back for the change, then to where he sits. */
-            const { close, laptop } = act.script, out = ramp(close[1] + 1.1, close[1] + 1.9, act.t), down = ramp(laptop.land - 0.1, laptop.open + 0.5, act.t);
+            const { turn, laptop } = act.script, out = ramp(turn - 0.2, turn + 0.8, act.t), down = ramp(laptop.land - 0.1, laptop.open + 0.5, act.t);
             const near = w < h * 0.9 ? 2.1 : 1.42;
             const mid = { units: near + (2.25 - near) * out, middle: 1.16 - 0.16 * out };
             view = { units: mid.units + (shot.units - mid.units) * down, middle: mid.middle + (shot.middle - mid.middle) * down, lens: 50 - (50 - LENS) * out };
           }
-          stage.draw(present(now), { ...view, units: view.units * (1 - kick * 0.05) });
+          stage.draw(pose, { ...view, units: view.units * (1 - kick * 0.05) });
+          drawn = 0;
           if (arrive < 1) { arrive = Math.min(1, arrive + dt * 4); figureCanvas.style.opacity = String(arrive); }
         }
       }
-      if (act && act.t >= act.script.end) { act = null; settle(); }
+      if (act && act.t >= act.script.end) settle(false);
       wake();
     };
     const wake = () => { if (!raf && !reduced && visible && !document.hidden) raf = requestAnimationFrame(frame); };
     const still = () => {
       back.draw(0);
-      if (stage) { setLaptop(stage.figure); stage.draw(seated, shot); figureCanvas.style.opacity = "1"; }
+      if (stage) { setLaptop(stage.figure, seated); stage.draw(seated, shot); figureCanvas.style.opacity = "1"; }
     };
 
-    const settle = () => {
+    /** `cut` when the performance did not run to its end. */
+    const settle = (cut = true) => {
       waiting = false; act = null; opened = 1;
       Object.assign(back.state, { lights: 1, open: 1 });
       stage?.figure.wear("coder");
+      if (cut) letters.rest();
       root.classList.replace("intro", "ready");
       if (again && stage && !reduced) again.disabled = false;
       if (reduced) still(); else wake();
@@ -300,10 +290,12 @@ export default function Stage() {
       hero.addEventListener("pointermove", (e) => {
         const box = hero.getBoundingClientRect();
         pointer.x = ((e.clientX - box.left) / w) * 2 - 1; pointer.y = ((e.clientY - box.top) / h) * 2 - 1.1;
+        over = e.pointerType === "mouse" ? { x: e.clientX - box.left, y: e.clientY - box.top } : null;
         typing.on = 0;
         window.clearTimeout(rest);
         rest = window.setTimeout(() => { typing.on = 1; }, 2200);
       }, { signal });
+      hero.addEventListener("pointerleave", () => { over = null; }, { signal });
       again?.addEventListener("click", () => {
         if (stage && !act) act = { script: encore, t: 0, first: false, done: new Set() };
       }, { signal });

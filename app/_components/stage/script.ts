@@ -6,7 +6,7 @@ import { mixPose, poses, type Pose } from "./poses";
  */
 export type Cue = "jab" | "cross" | "hook" | "boxer" | "coder" | "enter";
 type Key = [at: number, pose: Pose, ease?: (t: number) => number];
-export type Script = { keys: Key[]; cues: [number, Cue][]; spins: [number, number, number][]; laptop: { land: number; open: number }; close: [number, number]; end: number };
+export type Script = { keys: Key[]; cues: [number, Cue][]; spins: [number, number, number][]; laptop: { land: number; open: number }; close: [number, number]; turn: number; end: number };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const snap = (t: number) => 1 - (1 - t) ** 4;
@@ -15,9 +15,9 @@ const { guard, load, jab, cross, hook, tuck, stand, drop, sit } = poses;
 
 function bout(at: number): Key[] {
   return [
-    [at, guard], [at + 0.14, load, smooth], [at + 0.25, jab, snap], [at + 0.35, jab], [at + 0.55, guard, smooth],
-    [at + 0.66, { ...load, wristL: guard.wristL }, smooth], [at + 0.78, cross, snap], [at + 0.9, cross], [at + 1.12, guard, smooth],
-    [at + 1.24, load, smooth], [at + 1.38, hook, snap], [at + 1.48, hook], [at + 1.7, tuck, smooth],
+    [at, guard], [at + 0.2, load, smooth], [at + 0.33, jab, snap], [at + 0.46, jab], [at + 0.76, guard, smooth],
+    [at + 0.96, { ...load, wristL: guard.wristL }, smooth], [at + 1.09, cross, snap], [at + 1.24, cross], [at + 1.56, guard, smooth],
+    [at + 1.84, load, smooth], [at + 1.98, hook, snap], [at + 2.12, hook], [at + 2.42, tuck, smooth],
   ];
 }
 function change(at: number): Key[] {
@@ -27,12 +27,12 @@ function change(at: number): Key[] {
   ];
 }
 function build(start: number, before: Key[], spins: Script["spins"], cues: Script["cues"]): Script {
-  const turn = start + 1.42;
+  const turn = start + 2.16;
   return {
     keys: [...before, ...bout(start), ...change(turn)],
-    cues: [...cues, [start + 0.24, "jab"], [start + 0.77, "cross"], [start + 1.37, "hook"], [turn + 0.46, "coder"], [turn + 2.62, "enter"]],
-    spins: [...spins, [turn + 0.04, turn + 0.92, 2]],
-    laptop: { land: turn + 1.62, open: turn + 1.95 }, close: [start - 0.2, start + 0.3], end: turn + 3.4,
+    cues: [...cues, [start + 0.34, "jab"], [start + 1.1, "cross"], [start + 2, "hook"], [turn + 0.46, "coder"], [turn + 2.62, "enter"]],
+    spins: [...spins, [turn + 0.02, turn + 1.02, 2]],
+    laptop: { land: turn + 1.62, open: turn + 1.95 }, close: [start - 0.2, start + 0.3], turn, end: turn + 3.4,
   };
 }
 export const opening = build(0.7, [[0, guard]], [], [[0, "boxer"]]);
