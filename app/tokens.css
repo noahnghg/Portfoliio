@@ -1,19 +1,27 @@
-/* Hallmark · redesign: full · theme: custom · idea: "the page is a badminton court, and a rally opens it" · paper: mat green, white, ink · accent: shuttle yellow · face: Archivo, one family across its width axis */
+/* Hallmark · redesign: full · theme: custom · idea: "a cube solves itself and the page falls into place" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
 :root {
-  /* The court: mat green, painted white lines, a nylon shuttle. */
-  --color-mat: oklch(43% 0.095 160);
-  --color-mat-2: oklch(48% 0.105 159);
-  --color-mat-deep: oklch(33% 0.075 161);
-  --color-line: oklch(98% 0.008 150);
-  --color-shuttle: oklch(91% 0.175 106);
-  --color-ink: oklch(20% 0.028 165);
-  --color-ink-2: oklch(27% 0.032 165);
+  /* Dark navy and sky blue. Everything louder comes from the cube, the logos and the product screens. */
+  --color-base: oklch(26% 0.082 262);
+  --color-blue: oklch(45% 0.145 258);
+  --color-sky: oklch(81% 0.115 232);
+  --color-line: oklch(98% 0.008 240);
+  --color-ink: oklch(18.5% 0.055 264);
+  --color-ink-2: oklch(33% 0.07 262);
 
-  --color-paper: oklch(97.5% 0.006 155);
-  --color-paper-2: oklch(93.5% 0.012 155);
+  --color-paper: oklch(97.5% 0.009 240);
+  --color-paper-2: oklch(93.5% 0.02 238);
   --color-text: var(--color-ink);
-  --color-text-2: oklch(40% 0.025 162);
-  --color-on-dark-2: oklch(86% 0.025 155);
+  --color-text-2: oklch(40% 0.045 260);
+  --color-on-dark-2: oklch(86% 0.03 240);
+
+  /* The cube, with the usual six colours in their usual places. */
+  --cube-body: oklch(14% 0.03 264);
+  --cube-up: oklch(98% 0.008 240);
+  --cube-front: oklch(72% 0.145 238);
+  --cube-right: oklch(60% 0.215 27);
+  --cube-down: oklch(88% 0.175 98);
+  --cube-back: oklch(66% 0.17 150);
+  --cube-left: oklch(73% 0.175 52);
 
   /* Colours that belong to the things shown. */
   --color-olg-blue: oklch(54% 0.14 253);
@@ -23,14 +31,12 @@
   --color-fpt-blue: oklch(51% 0.14 250);
   --color-fpt-orange: oklch(69% 0.185 46);
   --color-fpt-green: oklch(66% 0.195 149);
-  --color-gold: oklch(83% 0.12 83);
-  --color-navy: oklch(26% 0.06 253);
   --color-glove: oklch(52% 0.19 27);
   --color-white: oklch(100% 0 0);
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  --text-name: clamp(3.75rem, 11.1vw, 11rem);
+  --text-name: clamp(3.75rem, min(10.2vw, 24svh), 12rem);
   --text-section: clamp(2.75rem, 6.4vw, 7rem);
   --text-statement: clamp(1.75rem, 3.5vw, 3.75rem);
   --text-title: clamp(1.875rem, 3vw, 3.25rem);
@@ -43,7 +49,7 @@
   --space-nav: clamp(16px, 2.4vw, 36px); --space-panel: clamp(24px, 3.8vw, 64px);
   --space-section-s: clamp(72px, 9vw, 144px); --space-section: clamp(96px, 12vw, 180px); --space-section-l: clamp(96px, 15vw, 220px);
   --gutter: clamp(20px, 4.4vw, 72px);
-  --container: 1560px;
+  --container: 1760px;
   --rule: 3px;
   --radius: 6px;
 

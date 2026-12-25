@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Mark from "./Mark";
-import Court from "./_components/Court";
+import Cube from "./_components/Cube";
 import Motion from "./_components/Motion";
 import { CompanyLogo, Tech } from "./_components/Logos";
 import { techIcons } from "./icons";
@@ -47,7 +47,7 @@ export default function Home() {
     <>
       <Motion />
 
-      <header className="bar" data-on="mat">
+      <header className="bar" data-on="navy">
         <div className="container bar-row">
           <a href="#top" className="bar-mark" aria-label="Noah Nguyen, back to top"><Mark size={36} /></a>
           <nav aria-label="Sections">
@@ -56,9 +56,10 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ───────── Hero: the court ───────── */}
-      <section id="top" className="hero" data-tone="mat">
-        <Court />
+      {/* ───────── Hero: the cube ───────── */}
+      <section id="top" className="hero" data-tone="navy">
+        <Cube />
+        <p className="cube-hint enter" style={i(3)} aria-hidden="true">Swipe a row to turn it</p>
         <div className="container hero-copy">
           <h1 className="name">
             <span className="visually-hidden">Hong Anh Khoa (Noah) Nguyen</span>
@@ -128,11 +129,11 @@ export default function Home() {
             </div>
           </section>
 
-          {projects.map((p, n) => (
+          {projects.map((p) => (
             <section
               key={p.name}
               className={`case case-${p.view.side}`}
-              data-tone={n ? "gold" : "ink"}
+              data-tone={p.view.tone}
               data-case={p.view.side}
               data-zoom={p.view.zoom}
               aria-label={p.name}
@@ -148,7 +149,7 @@ export default function Home() {
                   {p.link && <a className="btn btn-primary" href={p.link.href} {...ext}>{p.link.label}</a>}
                 </div>
                 <div className="screen">
-                  <div className="view" style={{ transformOrigin: p.view.origin }}>
+                  <div className="view" style={{ transformOrigin: p.view.origin, "--focus": p.view.focus } as React.CSSProperties}>
                     {p.screens.map((s) => (
                       <Image key={s.src} className="shot" src={s.src} alt={s.alt} width={1800} height={1130} sizes="(max-width: 60rem) 150vw, 100vw" />
                     ))}
@@ -182,7 +183,7 @@ export default function Home() {
         </section>
 
         {/* ───────── Contact ───────── */}
-        <section id="contact" className="contact" data-tone="mat">
+        <section id="contact" className="contact" data-tone="sky">
           <div className="container">
             <h2 data-in>Open to software and AI engineering roles.</h2>
             <div className="contact-mail">
@@ -197,7 +198,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="footer" data-tone="mat">
+      <footer className="footer" data-tone="navy">
         <div className="container">
           <span>© 2026 Hong Anh Khoa (Noah) Nguyen</span>
           <span>Toronto <span data-clock /></span>

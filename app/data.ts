@@ -51,8 +51,8 @@ export type Project = {
   stack: string[];
   /** Real product screens, in the order the scroll shows them. */
   screens: { src: string; alt: string }[];
-  /** Which side the screens sit on, how far they zoom in, and towards what. */
-  view: { side: "right" | "left"; zoom: number; origin: string };
+  /** The ground, which side the screens sit on, how far they zoom in and towards what, and what stays in frame when cropped. */
+  view: { tone: "ink" | "sky" | "blue"; side: "right" | "left"; zoom: number; origin: string; focus: string };
 };
 
 export const projects: Project[] = [
@@ -70,7 +70,23 @@ export const projects: Project[] = [
       { src: "/work/deepnotes-3.webp", alt: "The session scored, with feedback on each answer" },
       { src: "/work/deepnotes-4.webp", alt: "A review being scheduled from the session" },
     ],
-    view: { side: "right", zoom: 1.55, origin: "100% 22%" },
+    view: { tone: "ink", side: "right", zoom: 1.55, origin: "100% 22%", focus: "100% 0" },
+  },
+  {
+    name: "DoomType",
+    kind: "Real-time type racing",
+    live: true,
+    link: { href: "https://doomtype.onrender.com", label: "Play it live" },
+    summary:
+      "Start a room, send the link, and race up to eight people on a book page or on code from a public GitHub repo. The server keeps time and ranks every racer over WebSockets, and can replay a race from its event log to carry on after a crash.",
+    stack: ["TypeScript", "React", "Node.js", "PostgreSQL", "GraphQL"],
+    screens: [
+      { src: "/work/doomtype-1.webp", alt: "A DoomType room with its link to share and four racers waiting" },
+      { src: "/work/doomtype-2.webp", alt: "Four racers partway through a book page, with live speed and accuracy" },
+      { src: "/work/doomtype-3.webp", alt: "A race on code from a GitHub repo" },
+      { src: "/work/doomtype-4.webp", alt: "Results with standings and a speed graph" },
+    ],
+    view: { tone: "sky", side: "left", zoom: 1, origin: "0% 0%", focus: "0% 0" },
   },
   {
     name: "WiseXpense",
@@ -85,7 +101,7 @@ export const projects: Project[] = [
       { src: "/work/wisexpense-3.webp", alt: "Budgets by category" },
       { src: "/work/wisexpense-4.webp", alt: "Savings goals and their progress" },
     ],
-    view: { side: "left", zoom: 1.06, origin: "50% 0%" },
+    view: { tone: "blue", side: "right", zoom: 1, origin: "0% 0%", focus: "9% 0" },
   },
 ];
 

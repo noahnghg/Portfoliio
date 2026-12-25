@@ -1,8 +1,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--color-mat); color: var(--color-line); font-family: var(--font-sans); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; font-synthesis: none; }
-::selection { background: var(--color-shuttle); color: var(--color-ink); }
+body { margin: 0; background: var(--color-base); color: var(--color-line); font-family: var(--font-sans); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; font-synthesis: none; }
+::selection { background: var(--color-sky); color: var(--color-ink); }
 h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 h1, h2, h3 { font-weight: 750; font-stretch: 118%; letter-spacing: -0.03em; line-height: 0.98; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }

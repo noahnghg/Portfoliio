@@ -11,7 +11,7 @@ export default function Mark({
 }) {
   const bg = reversed ? "var(--color-line)" : "var(--color-ink)";
   const fg = reversed ? "var(--color-ink)" : "var(--color-line)";
-  const node = reversed ? "var(--color-mat)" : "var(--color-shuttle)";
+  const node = reversed ? "var(--color-base)" : "var(--color-sky)";
 
   // Simplified glyph at favicon sizes, heavier strokes at small sizes (per the logo sheet).
   if (size <= 20) {
