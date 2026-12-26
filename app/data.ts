@@ -111,6 +111,21 @@ export const projects: Project[] = [
     view: { tone: "ink", side: "right", zoom: 1, origin: "0% 0%", focus: "50% 0" },
   },
   {
+    name: "Repo to Resume",
+    kind: "Open-source Claude skill",
+    link: { href: "https://github.com/noahnghg/repo-to-resume", label: "Source" },
+    summary:
+      "Turns a codebase into resume bullets you can defend in an interview. It scans the repo for evidence, asks up to four questions about what code can’t show, then writes two versions: one you can paste as is, and one with placeholders for the numbers worth measuring.",
+    stack: ["Python", "Claude"],
+    screens: [
+      { src: "/work/repotoresume-1.webp", alt: "The scan of WiseXpense: its languages, frameworks, tests and commits, and what it couldn’t find" },
+      { src: "/work/repotoresume-2.webp", alt: "Four questions about the project, asked before any bullet is written" },
+      { src: "/work/repotoresume-3.webp", alt: "Three verified resume bullets, with the files that back them up" },
+      { src: "/work/repotoresume-4.webp", alt: "A bullet with placeholders, how to measure them, and a check of verbs, keywords and length" },
+    ],
+    view: { tone: "sky", side: "left", zoom: 1, origin: "0% 0%", focus: "0% 0" },
+  },
+  {
     name: "WiseXpense",
     kind: "Personal finance, on your own machine",
     link: { href: "https://github.com/noahnghg/WiseXpense", label: "Source" },
@@ -123,7 +138,7 @@ export const projects: Project[] = [
       { src: "/work/wisexpense-3.webp", alt: "Budgets by category" },
       { src: "/work/wisexpense-4.webp", alt: "Savings goals and their progress" },
     ],
-    view: { tone: "blue", side: "left", zoom: 1, origin: "0% 0%", focus: "9% 0" },
+    view: { tone: "blue", side: "right", zoom: 1, origin: "0% 0%", focus: "9% 0" },
   },
 ];
 
