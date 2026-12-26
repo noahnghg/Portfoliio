@@ -1,43 +1,53 @@
+/* Hallmark · redesign: full · theme: custom · idea: "his desk at night in 3D, with agents, code and markets running, his gloves in the window and Toronto outside with the companies he dreams of; it goes out of focus behind the name" · paper: dark navy, sky blue, white · accent: sky blue · face: Newsreader for everything; the software on the screens keeps a mono */
 :root {
-  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-mega: clamp(4rem, 13vw, 13.5rem);
-  --text-display: clamp(3rem, 7vw, 7rem);
-  --text-display-s: clamp(2.25rem, 4.4vw, 4.5rem);
-  --text-section: clamp(2.5rem, 5vw, 5rem);
-  --text-title: clamp(1.5rem, 1.2vw + 1rem, 2.25rem);
-  --text-lead: clamp(1.125rem, 0.5vw + 1rem, 1.5rem);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 160px; --section-gap-l: 200px;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  /* Dark navy and sky blue. Everything louder comes from the logos and the product screens. */
+  --color-base: oklch(26% 0.082 262);
+  --color-blue: oklch(45% 0.145 258);
+  --color-sky: oklch(81% 0.115 232);
+  --color-line: oklch(98% 0.008 240);
+  --color-ink: oklch(18.5% 0.055 264);
+  --color-ink-2: oklch(33% 0.07 262);
 
-  /* noahnghg brand: dark navy night, cream paper, navy-blue node */
-  --color-night: oklch(16% 0.045 260);
-  --color-night-2: oklch(21% 0.05 259);
-  --color-night-3: oklch(26% 0.05 258);
-  --color-night-rule: oklch(33% 0.045 257);
-  --color-on-night: oklch(96% 0.02 90);
-  --color-on-night-2: oklch(80% 0.025 240);
-  --color-on-night-3: oklch(64% 0.025 240);
+  --color-paper: oklch(97.5% 0.009 240);
+  --color-paper-2: oklch(93.5% 0.02 238);
+  --color-text: var(--color-ink);
+  --color-text-2: oklch(40% 0.045 260);
+  --color-on-dark-2: oklch(86% 0.03 240);
 
-  --color-paper: oklch(97.4% 0.026 90); --color-paper-2: oklch(94.4% 0.032 88); --color-paper-3: oklch(99.1% 0.012 92);
-  --color-ink: oklch(24% 0.035 250); --color-ink-2: oklch(38% 0.025 240); --color-muted: oklch(48% 0.021 235);
-  --color-rule: oklch(87.5% 0.04 89); --color-rule-strong: oklch(78% 0.045 88);
+  /* Hairlines on the dark ground. */
+  --color-rule: oklch(98% 0.008 240 / 0.13);
 
-  --color-accent: oklch(72% 0.1 252);          /* light navy-blue node, for dark grounds */
-  --color-accent-soft: oklch(82% 0.07 252);
-  --color-accent-strong: oklch(30% 0.09 262);  /* dark navy, for light grounds */
-  --color-accent-ink: oklch(16% 0.045 260);
-  --color-focus: oklch(72% 0.12 252);
-  --color-focus-light: oklch(35% 0.12 262);
+  /* Colours that belong to the things shown. */
+  --color-olg-blue: oklch(54% 0.14 253);
+  --color-olg-red: oklch(58% 0.225 25);
+  --color-olg-yellow: oklch(88.5% 0.178 95);
+  --color-olg-navy: oklch(36% 0.095 256);
+  --color-fpt-blue: oklch(51% 0.14 250);
+  --color-fpt-orange: oklch(69% 0.185 46);
+  --color-fpt-green: oklch(66% 0.195 149);
+  --color-tap: oklch(81% 0.115 232 / 0.35);
+  --color-white: oklch(100% 0 0);
 
-  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: var(--font-signature), "Mrs Saint Delafield", cursive;
-  --display-weight: 700;
+  /* One family for the whole page. Its optical sizes give small text sturdier shapes than large text. */
+  --font: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
 
-  --radius-sm: 10px; --radius-card: 24px; --radius-band: 40px; --radius-pill: 999px; --rule-hair: 1px;
-  --tracking-display: -0.02em;
+  --text-section: clamp(3rem, 7vw, 7.5rem);
+  --text-statement: clamp(1.75rem, 3.5vw, 3.75rem);
+  --text-title: clamp(2rem, 3.2vw, 3.5rem);
+  --text-lead: clamp(1.1875rem, 0.5vw + 1.0625rem, 1.5rem);
+  --text-md: 1.0625rem;
+  --text-sm: 1rem;
+
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px;
+  --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --space-nav: clamp(16px, 2.4vw, 36px); --space-panel: clamp(24px, 3.8vw, 64px);
+  --space-section-s: clamp(72px, 9vw, 144px); --space-section: clamp(96px, 12vw, 180px); --space-section-l: clamp(96px, 15vw, 220px);
+  --gutter: clamp(20px, 4.4vw, 72px);
+  --container: 1760px;
+  --rule: 1px;
+  --radius: 6px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 700ms;
 }

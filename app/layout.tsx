@@ -1,23 +1,28 @@
-import type { Metadata } from "next";
-import { Inter, Bricolage_Grotesque, Mrs_Saint_Delafield } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Newsreader } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-inter", display: "swap" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: "variable", axes: ["opsz"], variable: "--font-bricolage", display: "swap" });
-const signature = Mrs_Saint_Delafield({ subsets: ["latin"], weight: "400", variable: "--font-signature", display: "swap" });
+const newsreader = Newsreader({ subsets: ["latin"], weight: "variable", axes: ["opsz"], variable: "--font-newsreader", display: "swap" });
+
+/**
+ * Runs before paint. "js" lets entrances start hidden; "intro" holds the hero back for the opening.
+ * The opening only plays at the top of the page, and the timer clears it if the script never loads.
+ */
+const boot = `(function(c){c.add("js");if(!location.hash){c.add("intro");setTimeout(function(){c.replace("intro","ready")},13000)}})(document.documentElement.classList)`;
 
 export const metadata: Metadata = {
-  title: "noahnghg",
+  title: "Noah Nguyen, software engineer",
   description:
     "Noah Nguyen, software engineer building distributed and AI/ML systems. Applied AI Engineer at OLG, B.Sc. Computer Science at the University of Calgary.",
 };
 
+export const viewport: Viewport = { themeColor: "#030d26", viewportFit: "cover" };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${bricolage.variable} ${signature.variable}`}>
+    <html lang="en" suppressHydrationWarning className={newsreader.variable}>
       <head>
-        {/* Flag JS before paint so reveal content starts hidden only when it can be revealed. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>{children}</body>
     </html>

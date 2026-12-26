@@ -2,13 +2,23 @@ export const EMAIL = "noahnghgwork@gmail.com";
 export const PHONE = { href: "tel:+18255593010", label: "+1 (825) 559-3010" };
 
 export const socials = [
-  { href: "https://www.linkedin.com/in/noahnghg", label: "LinkedIn", long: "linkedin.com/in/noahnghg" },
-  { href: "https://github.com/noahnghg", label: "GitHub", long: "github.com/noahnghg" },
-  { href: "https://noahnghg.dev", label: "noahnghg.dev", long: "noahnghg.dev" },
+  { href: "https://www.linkedin.com/in/noahnghg", label: "LinkedIn" },
+  { href: "https://github.com/noahnghg", label: "GitHub" },
 ];
 
 export const intro =
   "I like building distributed and AI/ML systems: pipelines, retrieval engines and agents that hold up under real load. Right now that means enterprise AI at OLG in Toronto, alongside Computer Science at the University of Calgary.";
+
+/** Results from the résumé, for the tape under the room. `down` marks a figure that fell, which is the good direction for all of them. */
+export const figures: { where: string; value: string; what: string; down?: boolean }[] = [
+  { where: "OLG", value: "92%", what: "precision matching people to skills" },
+  { where: "OLG", value: "40%", what: "indexing time", down: true },
+  { where: "OLG", value: "900+", what: "documents kept in sync" },
+  { where: "OLG", value: "60%", what: "time to draft a story", down: true },
+  { where: "Deep Notes", value: "74%", what: "index size", down: true },
+  { where: "Deep Notes", value: "<200 ms", what: "to search 5,000 notes" },
+  { where: "Deep Notes", value: "250+", what: "downloads" },
+];
 
 export const journey = [
   {
@@ -38,49 +48,82 @@ export const journey = [
     place: "Calgary",
     dates: "2023 to 2028",
     current: false,
-    summary: "Studying the foundations, from operating systems and networks to machine learning, and on the Dean's Honour List.",
+    summary: "Studying the foundations, from operating systems and networks to machine learning, and on the Dean’s Honour List.",
   },
 ];
 
 export type Project = {
   name: string;
   kind: string;
-  live?: boolean;
   link?: { href: string; label: string };
   summary: string;
   stack: string[];
+  /** Real product screens, in the order the scroll shows them. */
+  screens: { src: string; alt: string }[];
+  /** The ground, which side the screens sit on, how far they zoom in and towards what, and what stays in frame when cropped. */
+  view: { tone: "ink" | "sky" | "blue"; side: "right" | "left"; zoom: number; origin: string; focus: string };
 };
 
 export const projects: Project[] = [
   {
     name: "Deep Notes",
     kind: "Open-source Obsidian plugin",
-    live: true,
     link: { href: "https://deepnotes.wiki", label: "deepnotes.wiki" },
     summary:
       "Turns your notes into a study partner. It asks Socratic questions, builds quizzes and flashcards, and gives feedback, with Gemini in the cloud or Ollama on your own machine.",
     stack: ["TypeScript", "React", "Gemini", "Ollama"],
+    screens: [
+      { src: "/work/deepnotes-1.webp", alt: "Deep Notes in Obsidian, asking questions beside a lecture note on algorithms" },
+      { src: "/work/deepnotes-2.webp", alt: "A follow-up question that goes deeper into an answer" },
+      { src: "/work/deepnotes-3.webp", alt: "The session scored, with feedback on each answer" },
+      { src: "/work/deepnotes-4.webp", alt: "A review being scheduled from the session" },
+    ],
+    view: { tone: "ink", side: "right", zoom: 1.55, origin: "100% 22%", focus: "100% 0" },
+  },
+  {
+    name: "DoomType",
+    kind: "Real-time type racing",
+    link: { href: "https://doomtype.onrender.com", label: "Play it live" },
+    summary:
+      "Start a room, send the link, and race up to eight people on a book page or on code from a public GitHub repo. The server keeps time and ranks every racer over WebSockets, and can replay a race from its event log to carry on after a crash.",
+    stack: ["TypeScript", "React", "Node.js", "PostgreSQL", "GraphQL"],
+    screens: [
+      { src: "/work/doomtype-1.webp", alt: "A DoomType room with its link to share and four racers waiting" },
+      { src: "/work/doomtype-2.webp", alt: "Four racers partway through a book page, with live speed and accuracy" },
+      { src: "/work/doomtype-3.webp", alt: "A race on code from a GitHub repo" },
+      { src: "/work/doomtype-4.webp", alt: "Results with standings and a speed graph" },
+    ],
+    view: { tone: "sky", side: "left", zoom: 1, origin: "0% 0%", focus: "0% 0" },
+  },
+  {
+    name: "Apartment 404",
+    kind: "Two-player browser mystery",
+    link: { href: "https://apartment-404.onrender.com", label: "Play it live" },
+    summary:
+      "A first-person mystery for two people on two laptops. One of you is in the flat today, the other is in the same flat in 1994, and you solve it by telling each other what you see. The rooms are built in Three.js, collisions run on Rapier, a physics engine written in Rust, and a Go server keeps both players in sync.",
+    stack: ["TypeScript", "Three.js", "Rapier (Rust)", "Go"],
+    screens: [
+      { src: "/work/apartment404-1.webp", alt: "The flat in 1994: lamps on, a red sofa and a city at night in the window" },
+      { src: "/work/apartment404-2.webp", alt: "The same room today, by flashlight: peeling walls and a boarded-up window" },
+      { src: "/work/apartment404-3.webp", alt: "The other side of the flat today, dark and covered in dust" },
+      { src: "/work/apartment404-4.webp", alt: "The same side in 1994, warm and lit" },
+    ],
+    view: { tone: "ink", side: "right", zoom: 1, origin: "0% 0%", focus: "50% 0" },
   },
   {
     name: "WiseXpense",
-    kind: "Personal finance engine",
+    kind: "Personal finance, on your own machine",
     link: { href: "https://github.com/noahnghg/WiseXpense", label: "Source" },
     summary:
-      "Listens to connected Canadian bank accounts and streams back plain-language spending insights moments after new transactions land.",
-    stack: ["Go", "Kafka", "gRPC", "React"],
-  },
-  {
-    name: "CoFocus",
-    kind: "Team collaboration",
-    summary: "A shared home for workspaces, channels and messages, with a release pipeline that tests and ships itself.",
-    stack: ["TypeScript", "PostgreSQL", "Docker"],
-  },
-  {
-    name: "CampusPlug",
-    kind: "Student marketplace",
-    link: { href: "https://github.com/noahnghg/CampusPlug", label: "Source" },
-    summary: "A marketplace for University of Calgary students, with a small recommender that surfaces what you are likely to want.",
-    stack: ["Python", "Flask", "React", "MySQL"],
+      "A money manager that runs entirely on your own computer. It reads your bank transactions, keeps them in a local SQLite file, and tells you what happened, why it matters and the one thing worth doing about it. No hosting, no sign-up, no login.",
+    stack: ["Go", "gRPC", "SQLite", "Docker"],
+    screens: [
+      { src: "/work/wisexpense-1.webp", alt: "WiseXpense overview with sample data: this month's spending told as a story" },
+      { src: "/work/wisexpense-2.webp", alt: "Transactions with notes on pacing and subscriptions" },
+      { src: "/work/wisexpense-3.webp", alt: "Budgets by category" },
+      { src: "/work/wisexpense-4.webp", alt: "Savings goals and their progress" },
+    ],
+    view: { tone: "blue", side: "left", zoom: 1, origin: "0% 0%", focus: "9% 0" },
   },
 ];
 
