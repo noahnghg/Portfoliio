@@ -9,7 +9,7 @@ const newsreader = Newsreader({ subsets: ["latin"], weight: "variable", axes: ["
  * Runs before paint. "js" lets entrances start hidden; "intro" holds the hero back for the opening.
  * The opening only plays at the top of the page, and the timer clears it if the script never loads.
  */
-const boot = `(function(c){c.add("js");if(!location.hash){c.add("intro");setTimeout(function(){c.replace("intro","ready")},9500)}})(document.documentElement.classList)`;
+const boot = `(function(c){c.add("js");if(!location.hash){c.add("intro");setTimeout(function(){c.replace("intro","ready")},13000)}})(document.documentElement.classList)`;
 
 export const metadata: Metadata = {
   title: "Noah Nguyen, software engineer",

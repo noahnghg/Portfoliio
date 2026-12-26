@@ -8,15 +8,21 @@ import { COMMITS, SCREENS, useFonts as setFonts, type ScreenName } from "./scree
 
 /**
  * The hero and its opening: a desk at night with everything running. The camera starts close to the agents,
- * passes the code and the market, and pulls back until the whole room and the name are in view.
- * Afterwards the room moves a little with the pointer, and a click on a screen leans in to it.
+ * passes the code and the market, and pulls back until the whole room is in view. Then the room goes out of focus,
+ * still running, and the name, the sentence and the buttons come in over it. "Look around" brings the room back
+ * into focus, where a click on a screen leans in to it.
  */
 const TALL = "(max-aspect-ratio: 1/1)";
 const NAMES = Object.keys(SCREENS) as ScreenName[];
-/** Seconds: a look at the agents, the way past the other screens, when the name starts to turn, and how long a letter takes. */
-const LOOK = 2.1, TRAVEL = 4.7, NAME = 5, SPELL = 1.2;
+const SIGNS = Object.keys(plan.wide.signs) as (keyof typeof plan.wide.signs)[];
+/** Seconds: a look at the agents, the way past the other screens, and a moment with the whole room in focus. */
+const LOOK = 1.9, TRAVEL = 4.3, STAY = 0.5;
+/** Seconds after the room starts to blur: when the name starts to turn, how long a letter takes, and when the rest comes in. */
+const NAME = 0.5, SPELL = 1.2, REST_IN = 1.3;
 /** Screens repaint this often, in milliseconds. Text and prices don't need more. */
 const PAINT = 66;
+/** Out of focus, the room is drawn at most this often, in milliseconds. Blurring it is the most work on the page. */
+const SOFT = 40;
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const out = (t: number) => 1 - (1 - t) ** 4;
 const REST: Camera = { x: 0, y: 0, forward: 0 };
@@ -32,7 +38,7 @@ export default function Room() {
     const off = new AbortController(), { signal } = off;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches, tall = window.matchMedia(TALL);
     const find = <T extends HTMLElement = HTMLElement>(q: string) => room.querySelector<T>(q)!;
-    const again = hero.querySelector<HTMLButtonElement>("[data-encore]"), back = backRef.current!, gloves = find("[data-gloves]"), sway = find("[data-sway]");
+    const again = hero.querySelector<HTMLButtonElement>("[data-encore]"), around = hero.querySelector<HTMLButtonElement>("[data-look]"), back = backRef.current!, gloves = find("[data-gloves]"), sway = find("[data-sway]");
     const reels = createReels([...hero.querySelectorAll<HTMLElement>(".name-line")]);
     const screens = NAMES.map((name) => {
       const canvas = find<HTMLCanvasElement>(`canvas[data-screen="${name}"]`);
@@ -103,22 +109,33 @@ export default function Room() {
     };
 
     const settle = () => {
-      opening = -1; reels.spell(0, () => 1); reels.spell(1, () => 1);
+      opening = -1; hero.classList.add("live", "soft", "named"); reels.spell(0, () => 1); reels.spell(1, () => 1);
       root.classList.replace("intro", "ready");
       if (again && !reduced) again.disabled = false;
+      if (around) around.disabled = false;
       leaning = null; moved = 1; from = REST; sharpen(false); see(REST);
       if (replayed) { replayed = false; again?.focus({ preventScroll: true }); }
     };
     const lean = (name: ScreenName | null) => {
       if (opening >= 0 || name === leaning) return;
       const button = screens.find((s) => s.name === leaning)?.button;
-      from = { ...camera }; moved = 0; leaning = name; room.toggleAttribute("data-near", !!name); hero.toggleAttribute("data-near", !!name);
-      if (name) { sharpen(true); back.focus({ preventScroll: true }); } else if (document.activeElement === back) button?.focus({ preventScroll: true });
+      from = { ...camera }; moved = 0; leaning = name; room.toggleAttribute("data-near", !!name);
+      if (name) { sharpen(true); back.focus({ preventScroll: true }); } else if (document.activeElement === back && hero.classList.contains("looking")) button?.focus({ preventScroll: true });
       if (reduced) { moved = 1; see(name ? upTo(name) : REST); sharpen(!!name); paint(); }
     };
 
+    /** Brings the room into focus and sets the text aside, or the other way round. */
+    const look = (on: boolean) => {
+      if (opening >= 0 || on === hero.classList.contains("looking")) return;
+      hero.classList.toggle("looking", on); hero.classList.toggle("soft", !on);
+      if (!on) lean(null);
+      (on ? back : around)?.focus({ preventScroll: true });
+    };
+    const stepBack = () => { if (leaning) lean(null); else look(false); };
+
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      if (hero.classList.contains("soft") && opening < 0 && moved === 1 && last && now - last < SOFT) return;
       const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; clock += dt;
       pointer.x += (pointer.atX - pointer.x) * Math.min(1, dt * 4); pointer.y += (pointer.atY - pointer.y) * Math.min(1, dt * 4);
       if (opening >= 0) {
@@ -127,11 +144,12 @@ export default function Room() {
         /* A slow push back at first, then through the stops, easing into the last one. */
         const at = 3 * (1 - (1 - p ** 1.5) ** 2);
         const c = along(stops, at); c.forward -= 0.09 * Math.sin((Math.PI / 2) * slow) * (1 - clamp(at)); see(c);
-        const spelled = opening - NAME;
+        const soft = opening - LOOK - TRAVEL - STAY, spelled = soft - NAME;
+        hero.classList.toggle("soft", soft > 0);
         hero.classList.toggle("named", spelled > 0);
-        for (const line of [0, 1]) reels.spell(line, (n) => out(clamp((spelled - n * 0.055 - line * 0.14) / SPELL)));
-        if (p > 0.86) root.classList.replace("intro", "ready");
-        if (p >= 1 && spelled > SPELL + 0.6) settle();
+        for (const line of [0, 1]) reels.spell(line, (n) => out(clamp((spelled - n * 0.05 - line * 0.14) / SPELL)));
+        if (soft > REST_IN) root.classList.replace("intro", "ready");
+        if (spelled > SPELL + 0.6) settle();
       } else if (moved < 1) {
         moved = Math.min(1, moved + dt / 1.05);
         const to = leaning ? upTo(leaning) : REST, t = moved < 0.5 ? 4 * moved ** 3 : 1 - (-2 * moved + 2) ** 3 / 2;
@@ -146,7 +164,7 @@ export default function Room() {
       refresh(now);
     };
     const run = () => { const on = visible && !document.hidden && !reduced; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } };
-    const open = () => { hero.classList.remove("named"); hero.classList.add("live"); opening = 0; if (again) again.disabled = true; reels.count(0, 2026, 2026, 0); reels.count(1, COMMITS, COMMITS, 0); sharpen(true); see(stops[0]); };
+    const open = () => { hero.classList.remove("soft", "named", "looking"); hero.classList.add("live"); opening = 0; for (const b of [again, around]) if (b) b.disabled = true; reels.count(0, 2026, 2026, 0); reels.count(1, COMMITS, COMMITS, 0); sharpen(true); see(stops[0]); };
 
     clock = 24; size();
     const ro = new ResizeObserver(() => { size(); if (reduced) paint(); }); ro.observe(room);
@@ -154,7 +172,7 @@ export default function Room() {
     document.addEventListener("visibilitychange", run, { signal });
 
     if (root.classList.contains("intro") && !reduced && window.scrollY < 40) {
-      const skip = () => { if (root.classList.contains("intro")) { hero.classList.add("live", "named"); settle(); } }, once = { signal, passive: true };
+      const skip = () => { if (root.classList.contains("intro")) { settle(); } }, once = { signal, passive: true };
       for (const event of ["wheel", "touchmove", "keydown"]) window.addEventListener(event, skip, once);
       skipRef.current?.addEventListener("click", skip, once);
       /* The clock runs from the first frame, so the pictures get a moment to arrive. */
@@ -162,15 +180,16 @@ export default function Room() {
       const go = () => { if (!started && !signal.aborted && root.classList.contains("intro")) { started = true; clock = 0; size(); open(); } };
       const desk = find("[data-desk]").querySelector("img")!;
       Promise.all([document.fonts?.ready, desk.decode().catch(() => {})]).then(go); window.setTimeout(go, 1600);
-    } else { hero.classList.add("live", "named"); settle(); }
+    } else { settle(); }
     paint(); document.fonts?.ready.then(() => { if (!signal.aborted) paint(); });
 
     again?.addEventListener("click", () => { if (opening < 0) { leaning = null; moved = 1; root.classList.replace("ready", "intro"); replayed = true; open(); } }, { signal });
     for (const s of screens) s.button.addEventListener("click", () => lean(s.name), { signal });
-    back.addEventListener("click", () => lean(null), { signal });
+    back.addEventListener("click", stepBack, { signal });
+    around?.addEventListener("click", () => look(true), { signal });
     room.addEventListener("click", (e) => { if (leaning && !(e.target as HTMLElement).closest("button")) lean(null); }, { signal });
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape") lean(null); }, { signal });
-    window.addEventListener("scroll", () => { if (leaning && window.scrollY > 60) lean(null); }, { signal, passive: true });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") stepBack(); }, { signal });
+    window.addEventListener("scroll", () => { if (window.scrollY > 60 && hero.classList.contains("looking")) { hero.classList.replace("looking", "soft"); lean(null); } }, { signal, passive: true });
     if (window.matchMedia("(hover: hover)").matches) hero.addEventListener("pointermove", (e) => { pointer.atX = (e.clientX / w) * 2 - 1; pointer.atY = (e.clientY / h) * 2 - 1; }, { signal });
     /* Touch them and they swing. */
     const tap = (e: PointerEvent) => { const r = gloves.getBoundingClientRect(); speed += e.clientX < r.left + r.width / 2 ? -1.1 : 1.1; };
@@ -187,27 +206,33 @@ export default function Room() {
   );
   return (
     <div ref={roomRef} className="room">
-      <p className="visually-hidden">Noah’s desk at night, drawn in 3D: AI agents working in cmux, code being written, a trading chart and an order book, all simulated, and a chart of his {COMMITS} public commits. Outside the window is Toronto across the lake at dusk, with the CN Tower and a Google office on the waterfront. A pair of laced boxing gloves hangs in the window with its handwraps.</p>
-      <div className="layer" data-depth="120" aria-hidden="true">
-        {picture("outside")}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="sign" src="/room/google.svg" width={512} height={168} alt="" draggable={false} />
-      </div>
-      <div className="layer" data-depth={plan.wide.wall} aria-hidden="true">
-        {picture("wall")}
-      </div>
-      <div className="layer layer-gloves" data-depth="3.3" data-tall="2.1" aria-hidden="true">
-        <div className="gloves" data-gloves>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div data-sway><img src="/room/gloves.webp" width={720} height={800} alt="" draggable={false} /></div>
+      <p className="visually-hidden">Noah’s desk at night, drawn in 3D: AI agents working in cmux, code being written, a trading chart and an order book, all simulated, and a chart of his {COMMITS} public commits. Outside the window is Toronto across the lake at dusk, with the CN Tower and imagined offices of Google, Microsoft, Meta, Amazon, Apple, NVIDIA and Netflix. A pair of laced boxing gloves hangs in the window with its handwraps.</p>
+      <div className="scene">
+        <div className="layer" data-depth="120" aria-hidden="true">
+          {picture("outside")}
+          {SIGNS.map((n) => {
+            const [x, y, wide] = plan.wide.signs[n], up = (plan.tall.signs as Partial<Record<string, number[]>>)[n];
+            const style = { "--x": x, "--y": y, "--w": wide, ...(up && { "--tx": up[0], "--ty": up[1], "--tw": up[2] }) } as React.CSSProperties;
+            // eslint-disable-next-line @next/next/no-img-element
+            return <img key={n} className={up ? "sign" : "sign sign-wide"} style={style} src={`/room/logos/${n}.svg`} alt="" draggable={false} />;
+          })}
+        </div>
+        <div className="layer" data-depth={plan.wide.wall} aria-hidden="true">
+          {picture("wall")}
+        </div>
+        <div className="layer layer-gloves" data-depth="3.3" data-tall="2.1" aria-hidden="true">
+          <div className="gloves" data-gloves>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <div data-sway><img src="/room/gloves.webp" width={720} height={800} alt="" draggable={false} /></div>
+          </div>
+        </div>
+        <div className="layer" data-desk data-depth={plan.wide.far}>
+          {picture("desk", true)}
+          {NAMES.map((n) => <canvas key={n} data-screen={n} className="live-screen" style={{ width: SCREENS[n].w, height: SCREENS[n].h }} aria-hidden="true" />)}
+          {NAMES.map((n) => <button key={n} type="button" data-screen={n} className="lean" aria-label={`Lean in to ${SCREENS[n].label}`} />)}
         </div>
       </div>
-      <div className="layer" data-desk data-depth={plan.wide.far}>
-        {picture("desk", true)}
-        {NAMES.map((n) => <canvas key={n} data-screen={n} className="live-screen" style={{ width: SCREENS[n].w, height: SCREENS[n].h }} aria-hidden="true" />)}
-        {NAMES.map((n) => <button key={n} type="button" data-screen={n} className="lean" aria-label={`Lean in to ${SCREENS[n].label}`} />)}
-      </div>
-      <button ref={backRef} type="button" className="btn btn-primary step-back">Step back</button>
+      <button ref={backRef} type="button" className="btn btn-primary step-back">Back</button>
       <button ref={skipRef} type="button" className="skip-intro">Skip intro</button>
     </div>
   );

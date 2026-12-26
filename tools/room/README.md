@@ -14,4 +14,4 @@ python room.py wide gloves 1100 32
 python pack.py
 ```
 
-`wide` is for landscape screens and `tall` for upright ones. After changing `VIEW` in `room.py`, set `--horizon` and `--aspect` in `globals.css` to match. After changing `SIGHTS`, move `.sign` in the same file: the Google logo is laid over the office there. It comes from [gilbarbara/logos](https://github.com/gilbarbara/logos).
+`wide` is for landscape screens and `tall` for upright ones. After changing `VIEW` in `room.py`, set `--horizon` and `--aspect` in `globals.css` to match. `sights.json` says where the named buildings stand; run `pack.py` after changing it, and the page lays the logos over them. The logos come from [gilbarbara/logos](https://github.com/gilbarbara/logos), and Amazon from [Simple Icons](https://github.com/simple-icons/simple-icons).

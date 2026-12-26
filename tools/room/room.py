@@ -74,7 +74,7 @@ def room(layout):
     box('left',(4,.16,4),(-X-2,WALL+.08,1.6),paint,bevel=0); box('right',(4,.16,4),(X+2,WALL+.08,1.6),paint,bevel=0); box('under',(8,.16,.7),(0,WALL+.08,lo-.35),paint,bevel=0); box('sill',(2*X+.1,.22,.03),(0,WALL-.03,lo),frame)
     bars=np.linspace(-X,X,5 if wide else 4)
     if wide: bars=[-X,-.72,1.17,X]
-    else: bars=[-X,.47,X]
+    else: bars=[-X,.57,X]
     for x in bars: box('bar',(.045,.10,3),(x,WALL+.02,1.9),frame,bevel=.006)
     if wide:
         # a shelf for wide screens
@@ -107,8 +107,8 @@ def room(layout):
     world((.022,.038,.09)); return L,corners
 
 # ---------- outside: Toronto from the lake at dusk, with an office on the waterfront ----------
-# Where things stand in the picture: middle and top edge in picture heights. The page puts the logo on the office.
-SIGHTS=dict(wide=dict(tower=(.632,.088),office=(-.02,.286,.27)),tall=dict(tower=(.052,.10),office=(-.045,.304,.25)))
+# sights.json says where things stand in the picture, in picture heights. The page lays the logos over the pale and dark bands.
+SIGHTS=json.load(open(__file__.rsplit('/',1)[0]+'/sights.json' if '/' in __file__ else 'sights.json'))
 def toronto(layout):
     v=VIEW[layout]; k=v['view']/v['far']; rnd=random.Random(11); up=11.5; hor=v['horizon']            # the room is on the fourth floor
     lit=[glow('lit',c,p) for c,p in (((1,.66,.34),1.5),((1,.76,.50),1.0),((.70,.84,1),.9))]; dim=mat('glass',(.02,.04,.09),.12)
@@ -150,7 +150,7 @@ def toronto(layout):
         add('L',mesh('L',v2,[(j*4+a,j*4+(a+1)%4,j*4+4+(a+1)%4,j*4+4+a) for j in range(q) for a in range(4)]),skin((.07,.14,.28))); windows(x,d-.3,W*.86,H,.22)
     if wide:
         downtown(-.42); 
-        for px,h,w,c in ((-.80,.10,.05,glass),(-.73,.14,.036,stone),(-.215,.13,.036,glass),(-.16,.175,.032,(.06,.12,.24)),(.215,.145,.034,glass),(.26,.18,.036,stone),(.31,.12,.04,glass),(.36,.155,.032,black),(.42,.10,.045,glass),(.55,.09,.04,glass),(.735,.12,.036,glass),(.785,.165,.034,(.06,.12,.24)),(.83,.10,.04,stone)): block(px,hor-h,w,rnd.uniform(600,760),c,.2)
+        for px,h,w,c in ((-.80,.10,.05,glass),(-.73,.14,.036,stone),(-.13,.15,.032,(.06,.12,.24)),(.26,.15,.036,stone),(.31,.12,.04,glass),(.36,.155,.032,black),(.42,.10,.045,glass),(.55,.09,.04,glass),(.735,.12,.036,glass),(.785,.165,.034,(.06,.12,.24)),(.83,.10,.04,stone)): block(px,hor-h,w,rnd.uniform(600,760),c,.2)
     else:
         downtown(-.10,.82)
         for px,h,w,c in ((.125,.10,.034,glass),(.165,.13,.032,stone),(.21,.09,.036,glass)): block(px,hor-h,w,rnd.uniform(640,740),c,.2)
@@ -165,25 +165,33 @@ def toronto(layout):
     L([(9,0),(8,330),(7,447),(6,455)],con); L([(8,328),(16,333),(21,338),(22,342),(20,346),(18,350)],pod); L([(19,350),(19,357),(13,363),(8,366)],pod); L([(6,440),(9,444),(9.5,449),(7,455),(5,458)],pod); L([(4.4,458),(3.4,500),(2.0,520),(1.6,545),(.2,553)],pod)
     L([(22.6,341),(22.6,344.5)],glow('ring',(1,.20,.16),3.2)); L([(19.5,352),(19.5,355.5)],lit[0]); L([(9.9,447),(9.9,450)],glow('ring2',(1,.28,.2),3)); L([(0,553),(2.2,555),(0,558)],glow('tip',(1,.1,.08),14))
     if wide:                                                                                   # Rogers Centre next to it, its roof in ribs
-        d2=520; x2=at(px-.118,d2); R=.078*d2*k; dome=[(R*np.cos(a),R*.50*np.sin(a)+high(hor+.004,d2)) for a in np.linspace(0,np.pi/2,16)]; white=mat('dome',(.50,.56,.66),.5)
+        d2=520; x2=at(px-.128,d2); R=.078*d2*k; dome=[(R*np.cos(a),R*.50*np.sin(a)+high(hor+.004,d2)) for a in np.linspace(0,np.pi/2,16)]; white=mat('dome',(.50,.56,.66),.5)
         lathe('dome',dome,(x2,d2+R,-up),white); lathe('drum',[(R*1.02,0),(R*1.02,dome[0][1])],(x2,d2+R,-up),white); lathe('belt',[(R*1.03,dome[0][1]*.55),(R*1.03,dome[0][1]*.8)],(x2,d2+R,-up),lit[0])
         for t in (.25,.5,.75): z=dome[int(t*15)]; lathe('rib',[(z[0]+.7,z[1]-.4),(z[0]+.7,z[1]+.5)],(x2,d2+R,-up),skin((.16,.20,.28)))
-    # the office on the waterfront: floors of glass, a terrace, and a pale band on top for the logo
-    px,top,w=SIGHTS[layout]['office']; d=275; x=at(px,d); W=w*d*k; H=high(top,d); band=min(.066 if wide else .043,.5*H/(d*k))*d*k; body=H-band; steel=skin((.20,.25,.33),.4)
-    box('office',(W,34,body),(x,d+17,body/2-up),dim,bevel=0); box('band',(W+1.6,35,band),(x,d+16.6,H-band/2-up),glow('band',(.86,.92,1),.92),bevel=0); box('roof',(W+3,38,.9),(x,d+17,H-up+.4),steel,bevel=0)
-    fl=3.9 if wide else 3.4; nf=max(1,int((body-.6)/fl)); nx=int(W/2.6); cw=W/nx
-    for f in range(nf):
-        z=body-(f+1)*fl; box('slab',(W+1.4,2,.45),(x,d-.4,z+fl-.2-up),steel,bevel=0)
-        for c in range(nx):
-            r=rnd.random(); m=lit[0] if r<.34 else lit[1] if r<.74 else lit[2] if r<.80 else None
-            if m: box('pane',(cw-.35,.1,fl-.95),(x-W/2+cw*(c+.5),d-.1,z+fl/2-.2-up),m,bevel=0)
-    # a lower wing with a terrace
-    w2=W*.34; h2=body*.62; x2=x+W/2+w2/2; box('wing',(w2,28,h2),(x2,d+18,h2/2-up),dim,bevel=0); box('terrace',(w2+1,29,.6),(x2,d+18,h2-up+.3),steel,bevel=0)
-    for f in range(max(1,int((h2-.6)/fl))):
-        z=h2-(f+1)*fl; box('slab',(w2+.6,2,.45),(x2,d+3.6,z+fl-.2-up),steel,bevel=0); n2=max(1,int(w2/2.6)); g=w2/n2
-        for c in range(n2):
-            t=rnd.random(); m=lit[0] if t<.3 else lit[1] if t<.66 else None
-            if m: box('pane',(g-.35,.1,fl-.95),(x2-w2/2+g*(c+.5),d+3.9,z+fl/2-.2-up),m,bevel=0)
+    # the towers with a name on top
+    for g in SIGHTS[layout]['signs']:
+        if g['kind']!='tower': continue
+        d=585; pale=g['name']=='microsoft'; x=at(g['at'],d); W=g['wide']*d*k; H=high(g['top'],d); band=g['band']*d*k; box('tower',(W,W*.7,H-band),(x,d+W*.35,(H-band)/2-up),skin((.05,.11,.23)),bevel=0); box('crown',(W+1,W*.7+1,band),(x,d+W*.35,H-band/2-up),glow('crown',(.86,.92,1),.92) if pale else skin((.012,.022,.055),.35),bevel=0); box('rim',(W+2,W*.7+2,1.4),(x,d+W*.35,H-up+.7),skin((.20,.25,.33)),bevel=0); windows(x,d-.6,W,H-band,.26)
+    # the offices on the waterfront: floors of glass, a terrace, and a pale band on top for the logo
+    d=275; steel=skin((.20,.25,.33),.4); fronts=[]
+    for g in SIGHTS[layout]['signs']:
+        if g['kind']!='office': continue
+        px,top,w=g['at'],g['top'],g['wide']; x=at(px,d); W=w*d*k; H=high(top,d); band=g['band']*d*k; fronts.append((x,W)); body=H-band;
+        box('office',(W,34,body),(x,d+17,body/2-up),dim,bevel=0); box('band',(W+1.6,35,band),(x,d+16.6,H-band/2-up),glow('band',(.86,.92,1),.92),bevel=0); box('roof',(W+3,38,.9),(x,d+17,H-up+.4),steel,bevel=0)
+        fl=3.9 if wide else 3.4; nf=max(1,int((body-.6)/fl)); nx=int(W/2.6); cw=W/nx
+        for f in range(nf):
+            z=body-(f+1)*fl; box('slab',(W+1.4,2,.45),(x,d-.4,z+fl-.2-up),steel,bevel=0)
+            for c in range(nx):
+                r=rnd.random(); m=lit[0] if r<.34 else lit[1] if r<.74 else lit[2] if r<.80 else None
+                if m: box('pane',(cw-.35,.1,fl-.95),(x-W/2+cw*(c+.5),d-.1,z+fl/2-.2-up),m,bevel=0)
+        if g['name']!='google': continue
+        # a lower wing with a terrace
+        w2=W*.34; h2=body*.62; x2=x+W/2+w2/2; box('wing',(w2,28,h2),(x2,d+18,h2/2-up),dim,bevel=0); box('terrace',(w2+1,29,.6),(x2,d+18,h2-up+.3),steel,bevel=0)
+        for f in range(max(1,int((h2-.6)/fl))):
+            z=h2-(f+1)*fl; box('slab',(w2+.6,2,.45),(x2,d+3.6,z+fl-.2-up),steel,bevel=0); n2=max(1,int(w2/2.6)); g=w2/n2
+            for c in range(n2):
+                t=rnd.random(); m=lit[0] if t<.3 else lit[1] if t<.66 else None
+                if m: box('pane',(g-.35,.1,fl-.95),(x2-w2/2+g*(c+.5),d+3.9,z+fl/2-.2-up),m,bevel=0)
     # the lake, the quay, its trees and lamps
     wm=mat('water',(.008,.022,.055),.05); T=wm.node_tree; b=T.nodes['Principled BSDF']; c=T.nodes.new('ShaderNodeTexCoord'); mp=T.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.10,.50,1); n=T.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=4; q=T.nodes.new('ShaderNodeBump'); q.inputs['Strength'].default_value=.22; q.inputs['Distance'].default_value=.5
     T.links.new(c.outputs['Object'],mp.inputs[0]); T.links.new(mp.outputs[0],n.inputs[0]); T.links.new(n.outputs[0],q.inputs['Height']); T.links.new(q.outputs[0],b.inputs['Normal'])
@@ -191,7 +199,7 @@ def toronto(layout):
     tree=mat('tree',(.012,.045,.04),.9); bulb=glow('lamp',(1,.75,.45),18)
     for i in range(110):
         tx=rnd.uniform(-330,330); s=rnd.uniform(1.8,3.4)
-        if abs(tx-x)<W/2+2 and rnd.random()<.8: continue
+        if any(abs(tx-x)<W/2+2 for x,W in fronts) and rnd.random()<.8: continue
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=s,location=(tx,rnd.uniform(266,273),-up+s*1.4)); o=bpy.context.object; o.scale=(1,1,rnd.uniform(1.0,1.5)); o.data.materials.append(tree)
     for i in range(52): bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=.42,location=(-330+i*12.9,263.5,-up+4.6)); bpy.context.object.data.materials.append(bulb)
     world([(.30,.52,.78),(.004,(.80,.66,.58)),(.05,(.36,.54,.80)),(.14,(.085,.22,.50)),(.32,(.022,.065,.20)),(1.0,(.008,.022,.085))],True)

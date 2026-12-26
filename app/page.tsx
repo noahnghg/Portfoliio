@@ -17,6 +17,8 @@ const sections = [
   { href: "#contact", label: "Contact" },
 ];
 
+const line = "I build distributed systems, retrieval engines and AI agents that hold up under real load.";
+
 /** One line of the name, a reel for each letter. Assistive tech reads the full name instead. */
 function NameLine({ text }: { text: string }) {
   return <span className="name-line" aria-hidden="true">{[...text].map((c, n) => <span key={n} className="reel"><span>{c}</span></span>)}</span>;
@@ -61,20 +63,21 @@ export default function Home() {
 
       {/* ───────── Hero: the room, the name and the tape ───────── */}
       <section id="top" className="hero" data-tone="ink">
-        <div className="plot">
-          <Room />
+        <Room />
+        <div className="hero-copy">
           <h1 className="hero-name">
             <span className="visually-hidden">Noah Nguyen</span>
             <NameLine text="Noah" />
             <NameLine text="Nguyen" />
           </h1>
-        </div>
-        <div className="hero-note enter" style={i(0)}>
-          <p>I build distributed systems, retrieval engines and AI agents that hold up under real load.</p>
+          <p className="hero-line">{line.split(" ").map((w, n) => <span key={n}><span style={i(n)}>{`${w} `}</span></span>)}</p>
           <div className="hero-actions">
             <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
             <a href="/resume.pdf" className="btn btn-line" {...ext}>Résumé (PDF)</a>
-            <button type="button" className="btn btn-text" data-encore disabled>Play again</button>
+            <span className="hero-extras">
+              <button type="button" className="btn btn-text" data-look disabled>Look around</button>
+              <button type="button" className="btn btn-text" data-encore disabled>Play again</button>
+            </span>
           </div>
         </div>
         <Tape />
