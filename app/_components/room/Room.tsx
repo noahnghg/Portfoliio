@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import plan from "./plan.json";
 import { along, onto, place, swing, type Camera, type Layer, type Point } from "./camera";
 import { createReels } from "./reels";
-import { COMMITS, SCREENS, useFonts as setFonts, type ScreenName } from "./screens";
+import { COMMITS, SCREENS, usePageFont as setPageFont, type ScreenName } from "./screens";
 
 /**
  * The hero and its opening: a desk at night with everything running. The camera starts close to the agents,
@@ -44,7 +44,7 @@ export default function Room() {
       const canvas = find<HTMLCanvasElement>(`canvas[data-screen="${name}"]`);
       return { ...SCREENS[name], canvas, ctx: canvas.getContext("2d", { alpha: false }), button: find<HTMLButtonElement>(`button[data-screen="${name}"]`), shown: false, sharp: 0, painted: -1e9 };
     });
-    setFonts(getComputedStyle(room).fontFamily);
+    setPageFont(getComputedStyle(room).fontFamily);
 
     let view = plan.wide, w = 0, h = 0, picture = 0, focal = 1, layers: Layer[] = [];
     let camera: Camera = REST, from: Camera = REST, stops: Camera[] = [], leaning: ScreenName | null = null, moved = 1;
@@ -175,6 +175,7 @@ export default function Room() {
       const skip = () => { if (root.classList.contains("intro")) { settle(); } }, once = { signal, passive: true };
       for (const event of ["wheel", "touchmove", "keydown"]) window.addEventListener(event, skip, once);
       skipRef.current?.addEventListener("click", skip, once);
+      window.addEventListener("scroll", () => { if (window.scrollY > 40) skip(); }, once);
       /* The clock runs from the first frame, so the pictures get a moment to arrive. */
       let started = false;
       const go = () => { if (!started && !signal.aborted && root.classList.contains("intro")) { started = true; clock = 0; size(); open(); } };

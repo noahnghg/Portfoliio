@@ -11,10 +11,12 @@ export type ScreenName = "agents" | "code" | "trade" | "book" | "commits";
 
 const C = { ground: "#071130", panel: "#0b1840", raised: "#122355", rule: "#22356c", text: "#dbe7fb", soft: "#8fa6d3", faint: "#5a70a6", sky: "#7fd0ff", blue: "#3d8bff", up: "#4fd3a6", down: "#ff7466", amber: "#f3bd62", violet: "#c3a4ff" };
 const mono = "ui-monospace, Menlo, Consolas, monospace";
-let sans = "system-ui, sans-serif";
-export const useFonts = (body: string) => { sans = body; };
+let page = "serif";
+/** The page's own typeface, for the one screen that belongs to the page. The software on the others keeps a mono. */
+export const usePageFont = (family: string) => { page = family; };
 const code = (px: number, weight = 400) => `${weight} ${px}px ${mono}`;
-const type = (px: number, weight = 500) => `${weight} ${px}px ${sans}`;
+const type = (px: number, weight = 500) => `${weight} ${(px * 0.93).toFixed(1)}px ${mono}`;
+const own = (px: number, weight = 450) => `${weight} ${px}px ${page}`;
 
 const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const mod = (n: number, m: number) => ((n % m) + m) % m;
@@ -244,12 +246,12 @@ const SUMS = activity.weeks.reduce<number[]>((s, n) => [...s, s[s.length - 1] + 
 export const COMMITS = SUMS[SUMS.length - 1];
 const commits: Paint = (c, t) => {
   const W = 480, H = 313, left = 20, right = W - 20, floor = 262, top = 96, X = (i: number) => left + (i / (SUMS.length - 1)) * (right - left), Y = (n: number) => floor - (n / COMMITS) * (floor - top), most = Math.max(...activity.weeks);
-  rect(c, 0, 0, W, H, C.ground); say(c, String(COMMITS), left, 58, C.text, type(44, 500)); say(c, "public commits on GitHub", left + 88, 57, C.soft, type(15));
+  rect(c, 0, 0, W, H, C.ground); say(c, String(COMMITS), left, 58, C.text, own(48, 400)); say(c, "public commits on GitHub", left + 88, 57, C.soft, own(17));
   activity.weeks.forEach((n, i) => { if (n) rect(c, X(i) - 0.5, floor - (n / most) * 70, 3, (n / most) * 70, C.blue); });
   c.beginPath(); SUMS.forEach((n, i) => c.lineTo(X(i), Y(n))); c.strokeStyle = C.sky; c.lineWidth = 3; c.lineJoin = "round"; c.stroke();
   c.lineTo(right, floor); c.lineTo(left, floor); c.fillStyle = "rgb(127 208 255 / 0.14)"; c.fill();
   c.fillStyle = C.sky; c.beginPath(); c.arc(right, Y(COMMITS), 5, 0, 7); c.fill(); const wave = mod(t, 2) / 2; c.globalAlpha = 0.5 * (1 - wave); c.beginPath(); c.arc(right, Y(COMMITS), 5 + wave * 16, 0, 7); c.fill(); c.globalAlpha = 1;
-  say(c, "March 2025", left, 290, C.soft, type(13.5)); say(c, "Today", right, 290, C.soft, type(13.5), "right");
+  say(c, "March 2025", left, 290, C.soft, own(15.5)); say(c, "Today", right, 290, C.soft, own(15.5), "right");
 };
 
 export const SCREENS: Record<ScreenName, Screen> = {

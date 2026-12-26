@@ -1,4 +1,4 @@
-/* Hallmark · redesign: full · theme: custom · idea: "his desk at night in 3D, with agents, code and markets running, his gloves in the window and and Toronto outside with the companies he dreams of; it goes out of focus behind the name" · paper: dark navy, sky blue, white · accent: sky blue · faces: Newsreader for headings and figures, Archivo for the rest */
+/* Hallmark · redesign: full · theme: custom · idea: "his desk at night in 3D, with agents, code and markets running, his gloves in the window and Toronto outside with the companies he dreams of; it goes out of focus behind the name" · paper: dark navy, sky blue, white · accent: sky blue · face: Newsreader for everything; the software on the screens keeps a mono */
 :root {
   /* Dark navy and sky blue. Everything louder comes from the logos and the product screens. */
   --color-base: oklch(26% 0.082 262);
@@ -28,15 +28,15 @@
   --color-tap: oklch(81% 0.115 232 / 0.35);
   --color-white: oklch(100% 0 0);
 
-  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  /* One family for the whole page. Its optical sizes give small text sturdier shapes than large text. */
+  --font: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
 
   --text-section: clamp(3rem, 7vw, 7.5rem);
   --text-statement: clamp(1.75rem, 3.5vw, 3.75rem);
   --text-title: clamp(2rem, 3.2vw, 3.5rem);
-  --text-lead: clamp(1.125rem, 0.5vw + 1rem, 1.4375rem);
-  --text-md: 1rem;
-  --text-sm: 0.9375rem;
+  --text-lead: clamp(1.1875rem, 0.5vw + 1.0625rem, 1.5rem);
+  --text-md: 1.0625rem;
+  --text-sm: 1rem;
 
   --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px;
   --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;

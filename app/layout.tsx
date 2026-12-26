@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Newsreader } from "next/font/google";
+import { Newsreader } from "next/font/google";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], weight: "variable", variable: "--font-archivo", display: "swap" });
 const newsreader = Newsreader({ subsets: ["latin"], weight: "variable", axes: ["opsz"], variable: "--font-newsreader", display: "swap" });
 
 /**
@@ -21,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#030d26", viewportFit: "cover" 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${newsreader.variable}`}>
+    <html lang="en" suppressHydrationWarning className={newsreader.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
