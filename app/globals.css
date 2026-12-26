@@ -44,7 +44,8 @@
 /* Every layer is a picture at its own distance. The script moves them the way a camera would. */
 .layer { position: absolute; inset: 0; transform-origin: 50% var(--horizon); will-change: transform; pointer-events: none; }
 .layer picture img { position: absolute; left: 50%; top: 0; height: var(--tall); width: auto; max-width: none; aspect-ratio: var(--aspect); translate: -50% 0; }
-.sticky { --s: calc(var(--tall) * 0.125); position: absolute; left: calc(50% - var(--tall) * 0.62); top: calc(var(--tall) * 0.355); width: var(--s); height: auto; rotate: -4deg; filter: drop-shadow(0 6px 7px oklch(12% 0.05 264 / 0.5)); }
+/* The logo sits in the pale band on top of the office. The band's place comes from SIGHTS in tools/room/room.py. */
+.sign { --s: calc(var(--tall) * 0.142); position: absolute; left: calc(50% - var(--tall) * 0.02); top: calc(var(--tall) * 0.3215); width: var(--s); height: auto; translate: -50% -50%; }
 .live-screen { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
 .js .live-screen:not([style*="matrix"]), html:not(.js) .live-screen { display: none; }
 .lean { position: absolute; pointer-events: auto; cursor: zoom-in; transition: background-color var(--dur-short); }
@@ -296,7 +297,7 @@ html:not(.js) :is(.btn-text, .tape-stop, .step-back) { display: none; }
   .name-line + .name-line { margin-left: 0; }
   .gloves { left: calc(50% + var(--tall) * 0.155); top: calc(var(--tall) * 0.035); width: calc(var(--tall) * 0.24); }
   .layer-gloves { z-index: 1; }
-  .sticky { --s: calc(var(--tall) * 0.082); left: calc(50% - var(--tall) * 0.2); top: calc(var(--tall) * 0.303); }
+  .sign { --s: calc(var(--tall) * 0.094); left: calc(50% - var(--tall) * 0.045); top: calc(var(--tall) * 0.3275); }
   .hero-note { flex-direction: column; align-items: flex-start; gap: var(--space-md); padding-block: var(--space-xl) var(--space-sm); background: linear-gradient(transparent, oklch(18.5% 0.055 264 / 0.9) 30%, var(--color-ink)); }
   .btn-text { min-height: 44px; }
 }

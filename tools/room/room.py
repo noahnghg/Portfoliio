@@ -1,6 +1,6 @@
 """
 Renders the room behind the hero. Each layer is one depth, so the page can move a camera through them:
-  outside  the campus and the sky     wall  the window frame     desk  the desk and the monitors     gloves
+  outside  Toronto and the sky         wall  the window frame     desk  the desk and the monitors     gloves
 Run: python room.py <wide|tall> <layer> [height] [samples]. The corners of every screen go to <layout>.json.
 Distances are in metres, x to the right, y away from the camera, z up.
 """
@@ -106,53 +106,95 @@ def room(layout):
     area((-2.6 if wide else -1.3,-.9,2.3),(-1.6 if wide else 0,1.2,1.3),20,(1,.70,.44),(.5,.5))
     world((.022,.038,.09)); return L,corners
 
-# ---------- outside: a campus under a roof of scales, in the spirit of Google's Bay View ----------
-def campus(layout):
-    v=VIEW[layout]; rnd=random.Random(11); up=11.5                                   # the room is on the fourth floor
-    lit=[glow('lit',c,p) for c,p in (((1,.66,.34),2.0),((1,.74,.46),1.2),((1,.58,.27),.85),((.62,.80,1),.9))]; dim=mat('glass',(.02,.04,.09),.12); post=mat('post',(.30,.36,.46),.5); solar=[mat('solar',c,.42,Metallic=.35) for c in ((.06,.15,.36),(.12,.26,.52),(.03,.09,.25))]
-    def canopy(cx,cy,w,d,lo,hi,peaks,rows,cols,turn=0):
-        """Overlapping tiles hung between posts. Light from inside shows through the clerestories between the rows."""
-        root=add('building',None,None,(cx,cy,-up),(0,0,turn))
-        def z(a,b): s=np.abs(np.sin(np.pi*a*peaks)); return lo+(hi-lo)*(b**.8)+6.5*(1-s)**1.15*(.5+.5*b)-2.6*np.sin(np.pi*b)
-        V=[[],[],[]]; F=[[],[],[]]; W=[]; WF=[]
-        for r in range(rows):
-            for c in range(cols):
-                a0,a1=(c+(r%2)*.5-.5)/cols,(c+(r%2)*.5+.5)/cols; a0,a1=np.clip([a0,a1],0,1); b0,b1=r/rows,(r+1.12)/rows
-                if a1-a0<.004: continue
-                k=rnd.randrange(3); n=len(V[k]); am=(a0+a1)/2; bm=(b0+b1)/2; ov=.34
-                q=[(a0,b0,ov),(am,b0-.16/rows,ov*1.15),(a1,b0,ov),(a1,b1,0),(a0,b1,0)]; V[k]+=[((a-.5)*w,b*d,z(a,min(1,max(0,b)))+o) for a,b,o in q]; F[k].append(tuple(range(n,n+5)))
-        for k in range(3): add('tiles',mesh('tiles',V[k],F[k]),solar[k],parent=root); 
-        U=[((a-.5)*w,b*d,z(a,b)-.12) for b in np.linspace(0,1,rows+1) for a in np.linspace(0,1,2*cols+1)]; k=2*cols+1; add('roof',mesh('roof',U,[(i*k+j,i*k+j+1,(i+1)*k+j+1,(i+1)*k+j) for i in range(rows) for j in range(2*cols)]),dim,parent=root)
-        for r in range(3,rows,4):                                                       # glowing strips
-            n=len(W)
-            for c in range(cols+1): a=c/cols; b=(r-.02)/rows; W+=[((a-.5)*w,b*d,z(a,max(0,b))-.2),((a-.5)*w,b*d,z(a,max(0,b))+.42)]
-            WF+=[(n+2*c,n+2*c+2,n+2*c+3,n+2*c+1) for c in range(cols)]
-        add('strips',mesh('strips',W,WF),lit[2],parent=root)
-        for m in range(int(w/2.2)):                                                     # the glass front, floor by floor
-            x=-w/2+1.1+m*2.2; top=z((x+w/2)/w,0)-1
-            for f in range(int(top/3.6)):
-                on=rnd.random(); box('pane',(2.0,.1,3.1),(x,1.2,1.75+f*3.6),lit[0] if on<.38 else lit[1] if on<.66 else lit[2] if on<.84 else dim,parent=root,bevel=0)
-            if m%5==0: box('post',(.35,.35,top+1.6),(x-1.1,-.5,(top+1.6)/2),post,parent=root,bevel=0)
-    canopy(-30,112,98,50,8,33,4,14,44,.07); canopy(76,142,88,50,9,35,4,13,40,-.14); canopy(-132,160,92,50,9,37,4,13,40,.2); canopy(172,190,90,50,10,38,3,13,36,-.3)
-    # towers of the city behind
-    for x,y,w,h in ((-250,620,34,92),(-205,680,28,128),(-160,640,30,74),(-60,760,34,112),(-12,800,26,150),(30,740,36,96),(105,760,30,134),(210,700,38,88),(262,660,30,116),(330,720,34,80),(-330,700,40,78),(420,760,40,100),(-430,760,36,96)):
-        box('tower',(w,w*.8,h),(x,y,h/2-up),mat('t',(.035,.075,.17),.6),bevel=0); P=[[],[]]; Q=[[],[]]
-        for r in range(int(h/4.2)):
-            for c in range(int(w/3.4)):
-                if rnd.random()<.27: k=rnd.randrange(2); n=len(P[k]); a=x-w/2+1.2+c*3.4; b=2+r*4.2-up; e=y-w*.4-.3; P[k]+=[(a,e,b),(a+2,e,b),(a+2,e,b+2.1),(a,e,b+2.1)]; Q[k].append((n,n+1,n+2,n+3))
-        for k in (0,1):
-            if P[k]: add('lights',mesh('lights',P[k],Q[k]),lit[(1,3)[k]])
-    # hills
-    xs=np.linspace(-1800,1800,200); hz=60+38*np.sin(xs*.0042+1)+22*np.sin(xs*.011)+9*np.sin(xs*.031+2); vv=[(x,1500,-60) for x in xs]+[(x,1500,z-20) for x,z in zip(xs,hz)]; add('hills',mesh('hills',vv,[(i,i+1,i+201,i+200) for i in range(199)]),mat('hill',(.022,.045,.10),1))
-    # water in front, a path of lamps and trees along the shore
-    wm=mat('water',(.008,.022,.055),.06); T=wm.node_tree; b=T.nodes['Principled BSDF']; c=T.nodes.new('ShaderNodeTexCoord'); mp=T.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.16,.75,1); n=T.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=4; u=T.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value=.30; u.inputs['Distance'].default_value=.5
-    T.links.new(c.outputs['Object'],mp.inputs[0]); T.links.new(mp.outputs[0],n.inputs[0]); T.links.new(n.outputs[0],u.inputs['Height']); T.links.new(u.outputs[0],b.inputs['Normal'])
-    add('water',mesh('water',[(-1500,-20,0),(1500,-20,0),(1500,1600,0),(-1500,1600,0)],[(0,1,2,3)]),wm,(0,0,-up)); land=mat('land',(.012,.03,.03),1); box('shore',(1600,900,.8),(0,552,-up+.3),land,bevel=0)
-    tree=mat('tree',(.012,.045,.035),.9); bulb=glow('path',(1,.75,.45),30)
-    for k in range(120):
-        x=rnd.uniform(-260,260); y=rnd.choice([rnd.uniform(104,111),rnd.uniform(190,320)]); s=rnd.uniform(1.6,3.4)*(1 if y<112 else 1.7); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=s,location=(x,y,-up+s*1.35)); o=bpy.context.object; o.scale=(1,1,rnd.uniform(1.0,1.6)); o.data.materials.append(tree)
-    for k in range(46): bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=.24,location=(-210+k*9.4,103.4,-up+3.6)); bpy.context.object.data.materials.append(bulb)
-    world([(.30,.52,.78),(.004,(.62,.66,.74)),(.05,(.30,.52,.80)),(.14,(.085,.22,.50)),(.32,(.022,.065,.20)),(1.0,(.008,.022,.085))],True)
+# ---------- outside: Toronto from the lake at dusk, with an office on the waterfront ----------
+# Where things stand in the picture: middle and top edge in picture heights. The page puts the logo on the office.
+SIGHTS=dict(wide=dict(tower=(.632,.088),office=(-.02,.286,.27)),tall=dict(tower=(.052,.10),office=(-.045,.304,.25)))
+def toronto(layout):
+    v=VIEW[layout]; k=v['view']/v['far']; rnd=random.Random(11); up=11.5; hor=v['horizon']            # the room is on the fourth floor
+    lit=[glow('lit',c,p) for c,p in (((1,.66,.34),1.5),((1,.76,.50),1.0),((.70,.84,1),.9))]; dim=mat('glass',(.02,.04,.09),.12)
+    def at(px,d): return px*d*k
+    def high(py,d): return (hor-py)*d*k+up                                               # metres above the ground
+    def windows(x,y,w,h,share,cw=2.5,ch=3.7,pick=(0,1,1,2),z0=3,keep=lambda a,b:True):
+        P=[[],[],[]]; Q=[[],[],[]]; nx=max(1,int((w-1)/cw)); off=(w-nx*cw)/2
+        for r in range(int((h-z0-2)/ch)):
+            row=rnd.uniform(.4,1.6)
+            for c in range(nx):
+                a=x-w/2+off+c*cw+.4; b=z0+r*ch
+                if rnd.random()<share*row and keep((a+cw/2-x)/w,b/h): i=rnd.choice(pick); n=len(P[i]); P[i]+=[(a,y,b-up),(a+cw-.9,y,b-up),(a+cw-.9,y,b-up+ch*.42),(a,y,b-up+ch*.42)]; Q[i].append((n,n+1,n+2,n+3))
+        for i in range(3):
+            if P[i]: add('windows',mesh('windows',P[i],Q[i]),lit[i])
+    tones={}
+    def skin(c,r=.5):
+        if (c,r) not in tones: tones[c,r]=mat('tower',c,r)
+        return tones[c,r]
+    glass,stone,black,gold,red=(.045,.095,.20),(.22,.27,.36),(.012,.02,.045),(.42,.27,.10),(.16,.075,.07)
+    def block(px,top,w,d,c=glass,share=.2,**kw):
+        """A tower by where it stands and how high it reaches in the picture, its width in picture heights."""
+        x,wide,h=at(px,d),w*d*k,high(top,d); box('tower',(wide,wide*.8,h),(x,d+wide*.4,h/2-up),skin(c),bevel=0); windows(x,d-.3,wide,h,share,**kw); return x,wide,h
+    wide=layout=='wide'
+    # the back row: condominiums, a little hazy
+    n=62 if wide else 26; span=1.16 if layout=='wide' else .46
+    for i in range(n):
+        px=-span+2*span*i/(n-1)+rnd.uniform(-.012,.012); block(px,hor-rnd.uniform(.05,.15)*(1 if layout=='wide' else .8),rnd.uniform(.028,.05),rnd.uniform(900,1100),(.075,.14,.27),.15,cw=3.6,ch=5)
+    # the financial district, each after a real building
+    def downtown(o,m=1.0):
+        t=lambda h: hor-h*m
+        block(o-.150,t(.150),.036,700,black,.22); block(o-.100,t(.128),.034,680,black,.24)                              # the black TD towers
+        x,w,h=block(o-.052,t(.205),.046,740,stone,.20); box('cap',(w*.9,8,7),(x,740-1,h-up-6),skin((.5,.55,.62)),bevel=0)       # First Canadian Place, white
+        x,w,h=block(o+.012,t(.178),.036,720,red,.20); box('step',(w*.5,w*.5,14),(x-w*.2,725,h-up+7),skin(red),bevel=0)          # Scotia Plaza with its notch
+        for i in range(5): block(o+.052+i*.010,t(.096+.012*(i%2)),.0105,690-6*(i%2),gold,.30,cw=2.4,pick=(0,0,1))                 # the gold folds of Royal Bank Plaza
+        block(o+.118,t(.160),.030,730,glass,.24); block(o+.158,t(.122),.034,700,(.06,.12,.24),.22)
+        d=640; x=at(o-.20,d); H=high(t(.140),d); W=.030*d*k                                                                        # the L Tower and its curved back
+        v2=[]; q=24
+        for j in range(q+1): z=H*j/q; bend=W*.55*(j/q)**2.6; v2+=[(x-W/2,d,z-up),(x+W/2-bend*.2,d,z-up),(x+W/2-bend*.2,d+W-bend,z-up),(x-W/2,d+W-bend,z-up)]
+        add('L',mesh('L',v2,[(j*4+a,j*4+(a+1)%4,j*4+4+(a+1)%4,j*4+4+a) for j in range(q) for a in range(4)]),skin((.07,.14,.28))); windows(x,d-.3,W*.86,H,.22)
+    if wide:
+        downtown(-.42); 
+        for px,h,w,c in ((-.80,.10,.05,glass),(-.73,.14,.036,stone),(-.215,.13,.036,glass),(-.16,.175,.032,(.06,.12,.24)),(.215,.145,.034,glass),(.26,.18,.036,stone),(.31,.12,.04,glass),(.36,.155,.032,black),(.42,.10,.045,glass),(.55,.09,.04,glass),(.735,.12,.036,glass),(.785,.165,.034,(.06,.12,.24)),(.83,.10,.04,stone)): block(px,hor-h,w,rnd.uniform(600,760),c,.2)
+    else:
+        downtown(-.10,.82)
+        for px,h,w,c in ((.125,.10,.034,glass),(.165,.13,.032,stone),(.21,.09,.036,glass)): block(px,hor-h,w,rnd.uniform(640,740),c,.2)
+    # the CN Tower: 553 m, the pod at 342 m, the upper pod at 447 m
+    px,top=SIGHTS[layout]['tower']; d=560; x=at(px,d); H=high(top,d); u=H/553; con=mat('concrete',(.40,.46,.56),.7); pod=mat('pod',(.55,.61,.70),.45)
+    legs=[(33,0),(22,60),(15,130),(11,220),(9,330)]
+    for a in (np.pi/2,np.pi/2+2.094,np.pi/2+4.189):
+        V=[]
+        for r,z in legs: c,s=np.cos(a),np.sin(a); t=5.2; V+=[((c*r-s*t)*u+x,(s*r+c*t)*u+d,z*u-up),((c*r+s*t)*u+x,(s*r-c*t)*u+d,z*u-up),(( s*t)*u+x,(-c*t)*u+d,z*u-up),((-s*t)*u+x,(c*t)*u+d,z*u-up)]
+        add('leg',mesh('leg',V,[(i*4+j,i*4+(j+1)%4,i*4+4+(j+1)%4,i*4+4+j) for i in range(len(legs)-1) for j in range(4)]),con)
+    L=lambda p,m: lathe('cn',[(r*u,z*u) for r,z in p],(x,d,-up),m)
+    L([(9,0),(8,330),(7,447),(6,455)],con); L([(8,328),(16,333),(21,338),(22,342),(20,346),(18,350)],pod); L([(19,350),(19,357),(13,363),(8,366)],pod); L([(6,440),(9,444),(9.5,449),(7,455),(5,458)],pod); L([(4.4,458),(3.4,500),(2.0,520),(1.6,545),(.2,553)],pod)
+    L([(22.6,341),(22.6,344.5)],glow('ring',(1,.20,.16),3.2)); L([(19.5,352),(19.5,355.5)],lit[0]); L([(9.9,447),(9.9,450)],glow('ring2',(1,.28,.2),3)); L([(0,553),(2.2,555),(0,558)],glow('tip',(1,.1,.08),14))
+    if wide:                                                                                   # Rogers Centre next to it, its roof in ribs
+        d2=520; x2=at(px-.118,d2); R=.078*d2*k; dome=[(R*np.cos(a),R*.50*np.sin(a)+high(hor+.004,d2)) for a in np.linspace(0,np.pi/2,16)]; white=mat('dome',(.50,.56,.66),.5)
+        lathe('dome',dome,(x2,d2+R,-up),white); lathe('drum',[(R*1.02,0),(R*1.02,dome[0][1])],(x2,d2+R,-up),white); lathe('belt',[(R*1.03,dome[0][1]*.55),(R*1.03,dome[0][1]*.8)],(x2,d2+R,-up),lit[0])
+        for t in (.25,.5,.75): z=dome[int(t*15)]; lathe('rib',[(z[0]+.7,z[1]-.4),(z[0]+.7,z[1]+.5)],(x2,d2+R,-up),skin((.16,.20,.28)))
+    # the office on the waterfront: floors of glass, a terrace, and a pale band on top for the logo
+    px,top,w=SIGHTS[layout]['office']; d=275; x=at(px,d); W=w*d*k; H=high(top,d); band=min(.066 if wide else .043,.5*H/(d*k))*d*k; body=H-band; steel=skin((.20,.25,.33),.4)
+    box('office',(W,34,body),(x,d+17,body/2-up),dim,bevel=0); box('band',(W+1.6,35,band),(x,d+16.6,H-band/2-up),glow('band',(.86,.92,1),.92),bevel=0); box('roof',(W+3,38,.9),(x,d+17,H-up+.4),steel,bevel=0)
+    fl=3.9 if wide else 3.4; nf=max(1,int((body-.6)/fl)); nx=int(W/2.6); cw=W/nx
+    for f in range(nf):
+        z=body-(f+1)*fl; box('slab',(W+1.4,2,.45),(x,d-.4,z+fl-.2-up),steel,bevel=0)
+        for c in range(nx):
+            r=rnd.random(); m=lit[0] if r<.34 else lit[1] if r<.74 else lit[2] if r<.80 else None
+            if m: box('pane',(cw-.35,.1,fl-.95),(x-W/2+cw*(c+.5),d-.1,z+fl/2-.2-up),m,bevel=0)
+    # a lower wing with a terrace
+    w2=W*.34; h2=body*.62; x2=x+W/2+w2/2; box('wing',(w2,28,h2),(x2,d+18,h2/2-up),dim,bevel=0); box('terrace',(w2+1,29,.6),(x2,d+18,h2-up+.3),steel,bevel=0)
+    for f in range(max(1,int((h2-.6)/fl))):
+        z=h2-(f+1)*fl; box('slab',(w2+.6,2,.45),(x2,d+3.6,z+fl-.2-up),steel,bevel=0); n2=max(1,int(w2/2.6)); g=w2/n2
+        for c in range(n2):
+            t=rnd.random(); m=lit[0] if t<.3 else lit[1] if t<.66 else None
+            if m: box('pane',(g-.35,.1,fl-.95),(x2-w2/2+g*(c+.5),d+3.9,z+fl/2-.2-up),m,bevel=0)
+    # the lake, the quay, its trees and lamps
+    wm=mat('water',(.008,.022,.055),.05); T=wm.node_tree; b=T.nodes['Principled BSDF']; c=T.nodes.new('ShaderNodeTexCoord'); mp=T.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.10,.50,1); n=T.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=1; n.inputs['Detail'].default_value=4; q=T.nodes.new('ShaderNodeBump'); q.inputs['Strength'].default_value=.22; q.inputs['Distance'].default_value=.5
+    T.links.new(c.outputs['Object'],mp.inputs[0]); T.links.new(mp.outputs[0],n.inputs[0]); T.links.new(n.outputs[0],q.inputs['Height']); T.links.new(q.outputs[0],b.inputs['Normal'])
+    add('water',mesh('water',[(-2500,-20,0),(2500,-20,0),(2500,3000,0),(-2500,3000,0)],[(0,1,2,3)]),wm,(0,0,-up)); box('quay',(3000,1400,1.6),(0,262+700,-up+.2),mat('quay',(.03,.045,.07),.9),bevel=0)
+    tree=mat('tree',(.012,.045,.04),.9); bulb=glow('lamp',(1,.75,.45),18)
+    for i in range(110):
+        tx=rnd.uniform(-330,330); s=rnd.uniform(1.8,3.4)
+        if abs(tx-x)<W/2+2 and rnd.random()<.8: continue
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=s,location=(tx,rnd.uniform(266,273),-up+s*1.4)); o=bpy.context.object; o.scale=(1,1,rnd.uniform(1.0,1.5)); o.data.materials.append(tree)
+    for i in range(52): bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=.42,location=(-330+i*12.9,263.5,-up+4.6)); bpy.context.object.data.materials.append(bulb)
+    world([(.30,.52,.78),(.004,(.80,.66,.58)),(.05,(.36,.54,.80)),(.14,(.085,.22,.50)),(.32,(.022,.065,.20)),(1.0,(.008,.022,.085))],True)
 
 def render(path,h,samples,aspect,clear=True):
     s=bpy.context.scene; r=s.render; r.engine='CYCLES'; s.cycles.samples=samples; s.cycles.use_adaptive_sampling=True; s.cycles.adaptive_threshold=.03; s.cycles.use_denoising=True; s.cycles.max_bounces=5; s.cycles.sample_clamp_indirect=4
@@ -161,7 +203,7 @@ def render(path,h,samples,aspect,clear=True):
 if __name__=='__main__':
     layout,part=sys.argv[1:3]; h=int(sys.argv[3]) if len(sys.argv)>3 else 500; n=int(sys.argv[4]) if len(sys.argv)>4 else 24; v=VIEW[layout]
     bpy.ops.wm.read_factory_settings(use_empty=True); cam=camera(v); out=f'{OUT}/{layout}-{part}.png'
-    if part=='outside': campus(layout); render(out,h,n,v['aspect'],False)
+    if part=='outside': toronto(layout); render(out,h,n,v['aspect'],False)
     elif part=='gloves':
         G.build((0,0,0)); cam.data.shift_y=0; cam.data.angle_y=2*np.arctan(.36/2.6); cam.location=(.0,-2.6,-.27)
         area((-1,-1.2,.7),(0,0,-.3),20,(1,.84,.68),(.5,.5)); area((.5,1.0,.3),(0,0,-.3),22,(.42,.68,1),(1.4,1)); area((1.2,-.3,-.1),(0,0,-.3),6,(.45,.7,1),(.5,.8)); area((.1,-1.4,-1.1),(0,0,-.3),5,(.5,.75,1),(1,.5)); world((.02,.035,.08)); render(out,h,n,.9)

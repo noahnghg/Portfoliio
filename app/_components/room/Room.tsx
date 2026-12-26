@@ -187,12 +187,14 @@ export default function Room() {
   );
   return (
     <div ref={roomRef} className="room">
-      <p className="visually-hidden">Noah’s desk at night, drawn in 3D: AI agents working in cmux, code being written, a trading chart and an order book, all simulated, and a chart of his {COMMITS} public commits. Outside the window is a big tech campus with a sweeping solar roof. A note on the glass says “Google, one day”. A pair of laced boxing gloves hangs in the window with its handwraps.</p>
-      <div className="layer" data-depth="120" aria-hidden="true">{picture("outside")}</div>
+      <p className="visually-hidden">Noah’s desk at night, drawn in 3D: AI agents working in cmux, code being written, a trading chart and an order book, all simulated, and a chart of his {COMMITS} public commits. Outside the window is Toronto across the lake at dusk, with the CN Tower and a Google office on the waterfront. A pair of laced boxing gloves hangs in the window with its handwraps.</p>
+      <div className="layer" data-depth="120" aria-hidden="true">
+        {picture("outside")}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="sign" src="/room/google.svg" width={512} height={168} alt="" draggable={false} />
+      </div>
       <div className="layer" data-depth={plan.wide.wall} aria-hidden="true">
         {picture("wall")}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="sticky" src="/room/note.svg" width={220} height={220} alt="" draggable={false} />
       </div>
       <div className="layer layer-gloves" data-depth="3.3" data-tall="2.1" aria-hidden="true">
         <div className="gloves" data-gloves>
