@@ -46,8 +46,6 @@
 /* Every layer is a picture at its own distance. The script moves them the way a camera would. */
 .layer { position: absolute; inset: 0; transform-origin: 50% var(--horizon); will-change: transform; pointer-events: none; }
 .layer picture img { position: absolute; left: 50%; top: 0; height: var(--tall); width: auto; max-width: none; aspect-ratio: var(--aspect); translate: -50% 0; }
-/* The logos sit on the buildings. Their places come from tools/room/sights.json. */
-.sign { position: absolute; left: calc(50% + var(--tall) * var(--x)); top: calc(var(--tall) * var(--y)); width: calc(var(--tall) * var(--w)); max-width: none; height: auto; translate: -50% -50%; }
 .live-screen { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
 .js .live-screen:not([style*="matrix"]), html:not(.js) .live-screen { display: none; }
 .lean { position: absolute; pointer-events: auto; cursor: zoom-in; transition: background-color var(--dur-short); }
@@ -105,6 +103,12 @@ html:not(.js) :is(.btn-text, .tape-stop, .step-back) { display: none; }
 /* The opening: only the room, until the camera has pulled back. */
 .intro :is(.hero-line, .hero-actions, .bar, .tape) { visibility: hidden; }
 .js .hero:not(.named) .name-line { opacity: 0; }
+/* What a camera adds: corners a little darker, and very light grain. */
+.scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 85% at 50% 46%, transparent 55%, oklch(12% 0.04 264 / 0.42)); pointer-events: none; }
+.room::before { content: ""; position: absolute; z-index: 1; inset: -96px; background: url("/room/grain.webp"); opacity: 0.032; pointer-events: none; animation: grain 0.7s steps(1) infinite; }
+@keyframes grain { 0% { transform: none; } 20% { transform: translate(-61px, 37px); } 40% { transform: translate(43px, -72px); } 60% { transform: translate(-29px, -48px); } 80% { transform: translate(77px, 58px); } }
+@media (min-resolution: 1.5dppx) { .room::before { background-size: 64px; } }
+@media (prefers-reduced-motion: reduce) { .room::before { animation: none; } }
 .room::after { content: ""; position: absolute; inset: 0; background: var(--color-ink); opacity: 0; pointer-events: none; transition: opacity 0.7s; }
 .soft .room::after, html:not(.js) .room::after { opacity: 0.38; }
 .js .hero:not(.live) .room::after { opacity: 1; transition: none; }
@@ -307,8 +311,6 @@ html:not(.js) :is(.btn-text, .tape-stop, .step-back) { display: none; }
   .name-line + .name-line { margin-left: 0; }
   .gloves { left: calc(50% + var(--tall) * 0.155); top: calc(var(--tall) * 0.035); width: calc(var(--tall) * 0.24); }
   .layer-gloves { z-index: 1; }
-  .sign { left: calc(50% + var(--tall) * var(--tx)); top: calc(var(--tall) * var(--ty)); width: calc(var(--tall) * var(--tw)); }
-  .sign-wide { display: none; }
   .btn-text { min-height: 44px; }
 }
 @media (max-width: 40rem) {
