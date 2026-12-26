@@ -2,6 +2,7 @@
 import bpy, numpy as np
 from mathutils import Vector, Matrix, noise
 from skimage.measure import marching_cubes
+from kit import *
 
 def smin(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b+(a-b)*h-k*h*(1-h)
 def smax(a,b,k): return -smin(-a,-b,k)
@@ -10,65 +11,63 @@ def ell(q,c,r):
 def cap(q,a,b,ra,rb):
     a=np.array(a,float); b=np.array(b,float); ab=b-a; t=np.clip(((q-a)@ab)/(ab@ab),0,1); return np.linalg.norm(q-a-t[...,None]*ab,axis=-1)-(ra+(rb-ra)*t)
 # Glove space: z up the wrist, the knuckles below, y out of the back of the hand, x towards the thumb. One unit is 11 cm.
+def block(q, c, r, n=2.5):
+    """An ellipsoid with fuller corners, like padding pressed into a shape."""
+    p = np.abs(q - np.array(c)) / np.array(r); return ((p ** n).sum(-1) ** (1 / n) - 1) * min(r)
 def body(q):
-    k=ell(q,(-.02,.10,-.78),(.62,.50,.66)); tip=ell(q,(-.02,-.24,-.74),(.55,.34,.55)); palm=cap(q,(-.02,.0,-.35),(0,0,.30),.50,.375)
-    d=smin(smin(k,tip,.10),palm,.26)
-    pad=ell(q,(0,-.36,-.16),(.40,.16,.24)); d=smin(d,pad,.10)
-    return d
-def thumb(q): return smin(cap(q,(.33,-.06,.02),(.60,-.13,-.42),.19,.225),cap(q,(.60,-.13,-.42),(.46,-.20,-.86),.225,.185),.09)
-def cuffr(z): return .375+.03*z+.055*np.clip((z-.25)/1.1,0,1)
+    k = block(q, (-.03, .06, -.80), (.60, .47, .62), 2.6); tip = block(q, (-.02, -.26, -.70), (.54, .30, .50), 2.4); palm = cap(q, (-.02, .0, -.30), (0, 0, .34), .49, .40)
+    d = smin(smin(k, tip, .10), palm, .24); d = smin(d, ell(q, (0, -.36, -.12), (.40, .15, .24)), .09)
+    # the fold where the fingers curl, and creases where the wrist bends
+    d = d + .035 * np.exp(-((q[..., 2] + .36) / .035) ** 2) * (q[..., 1] < -.1) + .011 * np.sin(q[..., 2] * 34 + 3 * np.sin(q[..., 0] * 5)) * np.exp(-((q[..., 2] - .06) / .16) ** 2); return d
+def thumb(q): return smin(cap(q, (.32, -.06, .02), (.60, -.14, -.42), .20, .235), cap(q, (.60, -.14, -.42), (.50, -.22, -.90), .235, .205), .09)
+END = 1.20
+def cuffr(z): return .405 + .03 * z + .045 * np.clip((z - .25) / .95, 0, 1)
 def cuff(q):
-    r=np.sqrt(q[...,0]**2+(q[...,1]*1.08)**2); d=smax(r-cuffr(q[...,2]),np.abs(q[...,2]-.78)-.56,.05)
-    slit=smax(smax(np.abs(q[...,0])-.055,q[...,1]+.12,.02),.36-q[...,2],.02); return smax(d,-slit,.03)
+    r = np.sqrt(q[..., 0] ** 2 + (q[..., 1] * 1.10) ** 2) + .006 * np.sin(q[..., 2] * 9 + q[..., 0] * 4); d = smax(r - cuffr(q[..., 2]), np.abs(q[..., 2] - (END + .22) / 2) - (END - .22) / 2, .05)
+    slit = smax(smax(np.abs(q[..., 0]) - .055, q[..., 1] + .12, .02), .36 - q[..., 2], .02); return smax(d, -slit, .03)
+def seam(z): return -.02 - .10 * np.sin(z * 2.2)
 def shell(q):
-    d=smin(smin(body(q),thumb(q),.035),cuff(q),.03)
-    # welted seams: round the hand, and where the cuff joins
-    for s,w in ((np.abs(q[...,1]+.02+.10*np.sin(q[...,2]*2.2)),.012),(np.abs(q[...,2]-.24),.012)):
-        d=np.where(d<.06,d+.018*np.exp(-(s/w)**2),d)
+    d = smin(smin(body(q), thumb(q), .03), cuff(q), .03)
+    for s, w in ((np.abs(q[..., 1] - seam(q[..., 2])), .012), (np.abs(q[..., 2] - .24), .012)): d = np.where(d < .06, d + .020 * np.exp(-(s / w) ** 2), d)
     return d
 def solid(f,lo,hi,h,name):
     lo,hi=np.array(lo,float),np.array(hi,float); n=np.ceil((hi-lo)/h).astype(int)+1
     G=np.stack(np.meshgrid(*[lo[i]+h*np.arange(n[i]) for i in range(3)],indexing='ij'),-1)
     v,t,_,_=marching_cubes(f(G),0,spacing=(h,)*3); return mesh(name,v+lo,t[:,::-1])
-def mesh(name,v,f):
-    m=bpy.data.meshes.new(name); m.from_pydata([tuple(map(float,x)) for x in v],[],[tuple(map(int,x)) for x in f]); m.update(); m.polygons.foreach_set('use_smooth',[True]*len(m.polygons)); return m
 def hit(x,z,side,f=shell):
     """Where a line along y meets the glove, on the palm (-1) or the back (1)."""
     y=np.linspace(1.2*side,0,400); d=f(np.stack([np.full(400,x),y,np.full(400,z)],-1)); i=np.argmax(d<0); return Vector((x,float(y[i]),z))
-def mat(name,color,rough,**kw):
-    m=bpy.data.materials.new(name); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value=(*color,1); b.inputs['Roughness'].default_value=rough
-    for k,x in kw.items():
-        if k!='bump': b.inputs[k].default_value=x
-    if 'bump' in kw:
-        scale,strength,kind=kw['bump']; T=m.node_tree; c=T.nodes.new('ShaderNodeTexCoord'); n=T.nodes.new('ShaderNodeTexVoronoi' if kind=='grain' else 'ShaderNodeTexNoise' if kind=='noise' else 'ShaderNodeTexWave'); n.inputs['Scale'].default_value=scale
-        u=T.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value=strength; u.inputs['Distance'].default_value=.004; T.links.new(c.outputs['Object'],n.inputs['Vector']); T.links.new(n.outputs[0],u.inputs['Height']); T.links.new(u.outputs['Normal'],b.inputs['Normal'])
-    return m
-def tube(name,pts,r,m,parent=None,flat=None):
-    c=bpy.data.curves.new(name,'CURVE'); c.dimensions='3D'; c.bevel_depth=r; c.bevel_resolution=4; c.use_fill_caps=True
-    if flat: c.bevel_depth=0; c.extrude=flat[0]; c.bevel_depth=flat[1]
-    s=c.splines.new('NURBS'); s.points.add(len(pts)-1); s.order_u=4; s.use_endpoint_u=True; s.resolution_u=10
-    for p,x in zip(s.points,pts): p.co=(*x[:3],1); p.tilt=x[3] if len(x)>3 else 0
-    o=bpy.data.objects.new(name,c); bpy.context.collection.objects.link(o); o.data.materials.append(m)
-    if parent: o.parent=parent
-    return o
+def leather(N):
+    """Red cowhide: a pebbled grain, creases, colour worn thin over the knuckles and gloss that comes and goes."""
+    at = N('TexCoord').outputs['Object']; z = N('SeparateXYZ', at).outputs[2]; grain = N('TexVoronoi', at, Scale=46, opt=dict(feature='SMOOTH_F1')).outputs[0]; crease = N('TexVoronoi', N('VectorMath', at, N('TexNoise', at, Scale=4, Detail=4).outputs[1], opt=dict(operation='ADD')).outputs[0], Scale=5.5, opt=dict(feature='DISTANCE_TO_EDGE')).outputs[0]
+    lines = N.math('MULTIPLY', N.ramp(crease, (0, 1), (.045, 0)), N.ramp(N.noise(at, 2.2, 4), (.42, 0), (.6, 1))); blotch = N.noise(at, 2.6, 7, .62, .5)
+    c = N.mix(blotch, (.20, .006, .009), (.42, .016, .016)); c = N.mix(N.math('MULTIPLY', lines, .32), c, (.10, .004, .006))
+    low = N.ramp(N('MapRange', z, From_Min=-1.45, From_Max=-.75).outputs[0], (0, 1), (1, 0)); scuff = N.math('MULTIPLY', N.ramp(N.noise(N.scaled(at, (6, 6, 16)), 1, 8, .72), (.52, 0), (.68, 1)), N.math('ADD', N.math('MULTIPLY', low, .75), .10)); c = N.mix(N.math('MULTIPLY', scuff, .55), c, (.52, .15, .12))
+    rough = N.math('ADD', N.math('ADD', .30, N.math('MULTIPLY', N.ramp(N.noise(at, 5, 6, .65), (.35, 0), (.7, 1)), .20)), N.math('MULTIPLY', scuff, .28))
+    return dict(Base_Color=c, Roughness=rough, Coat_Weight=.16, Coat_Roughness=.22, Normal=N.bump(N.math('ADD', N.math('MULTIPLY', grain, .5), N.math('ADD', N.math('MULTIPLY', lines, -.6), N.math('MULTIPLY', N.noise(at, 3.5, 3), 1.6))), .55, .0016))
+def cotton(N):
+    """Woven tape with a stitched edge, a little grey from use."""
+    uv = N('SeparateXYZ', N('TexCoord').outputs['UV']).outputs; at = N('TexCoord').outputs['Object']; a, b = N.math('MULTIPLY', uv[0], 120), N.math('MULTIPLY', uv[1], 950)
+    weave = N.math('MULTIPLY', N.math('SINE', N.math('ADD', a, b)), N.math('SINE', N.math('SUBTRACT', a, b))); edge = N.ramp(N.math('ABSOLUTE', N.math('SUBTRACT', N.math('ABSOLUTE', N.math('SUBTRACT', uv[0], .5)), .42)), (0, 1), (.02, 0))
+    c = N.mix(N.noise(at, 14, 6, .6), (.34, .29, .21), (.68, .62, .50)); c = N.mix(N.math('MULTIPLY', edge, .4), c, (.30, .27, .22)); n = N.bump(N.math('ADD', N.math('MULTIPLY', weave, .5), N.math('MULTIPLY', edge, -1)), 1, .0012)
+    return N('MixShader', .22, N('BsdfPrincipled', Base_Color=c, Roughness=.95, Sheen_Weight=.25, Normal=n).outputs[0], N('BsdfTranslucent', c, Normal=n).outputs[0]).outputs[0]
 
 def build(hook,scale=.112):
-    red=mat('leather',(.42,.012,.016),.30,bump=(95,.25,'grain'),**{'Coat Weight':.35,'Coat Roughness':.18})
-    white=mat('cuff text',(.86,.84,.78),.5); lace=mat('lace',(.80,.77,.70),.85,bump=(260,.5,'noise')); wrap=mat('wrap',(.72,.66,.54),.95,bump=(900,.35,'noise'))
-    metal=mat('metal',(.75,.76,.78),.22,Metallic=1); lining=mat('lining',(.05,.05,.06),.9); edge=mat('piping',(.80,.78,.72),.45)
+    red = shader('leather', leather); white = surface('cuff text', (.66, .64, .58), .5, grain=(60, .3), wear=.0); lace = surface('lace', (.58, .55, .48), .9, grain=(300, .8), blotch=.05); wrap = shader('wrap', cotton)
+    metal = surface('eyelet', (.55, .52, .46), .28, 1, blotch=.2); lining = surface('lining', (.03, .03, .035), .95, grain=(200, .8)); edge = surface('piping', (.55, .53, .47), .55, grain=(90, .4)); thread = surface('thread', (.62, .58, .50), .8)
     root=bpy.data.objects.new('gloves',None); bpy.context.collection.objects.link(root); root.location=hook
-    data=solid(shell,(-.75,-.75,-1.55),(.95,.75,1.42),.018,'glove'); data.materials.append(red)
-    for side,(yaw,lean,drop,x,y) in ((1,(168,-9,2.30,-.62,0)),(-1,(-20,10,2.62,.60,-.30))):
+    data=solid(shell,(-.75,-.75,-1.55),(.95,.75,1.42),.0145,'glove'); data.materials.append(red)
+    for side,(yaw,lean,drop,x,y) in ((1,(176,-8,2.16,-.60,0)),(-1,(-24,9,2.46,.60,-.30))):
         g=bpy.data.objects.new('glove',data); bpy.context.collection.objects.link(g); g.parent=root
         g.modifiers.new('s','SUBSURF').render_levels=1
         flip=Matrix.Scale(side,4,(1,0,0)); M=Matrix.Translation(Vector((x,y,-drop))*scale)@Matrix.Rotation(np.radians(lean),4,'Y')@Matrix.Rotation(np.radians(yaw),4,'Z')@Matrix.Scale(scale,4)@flip
         g.matrix_local=M
         # inside of the cuff and its white binding
-        bm=bpy.data.meshes.new('mouth'); r=cuffr(1.30)-.03; k=48
-        bm.from_pydata([(r*np.cos(a),r*np.sin(a)/1.08,1.335) for a in np.linspace(0,2*np.pi,k,endpoint=False)],[],[tuple(range(k))]); o=bpy.data.objects.new('mouth',bm); bpy.context.collection.objects.link(o); o.parent=g; bm.materials.append(lining)
-        ring=[(cuffr(1.32)*np.cos(a)*.97,cuffr(1.32)*np.sin(a)/1.08*.97,1.325) for a in np.linspace(-np.pi/2+.18,1.5*np.pi-.18,40)]; tube('binding',ring,.035,edge,g)
+        bm=bpy.data.meshes.new('mouth'); r=cuffr(END)-.03; k=48
+        bm.from_pydata([(r*np.cos(a),r*np.sin(a)/1.10,END+.012) for a in np.linspace(0,2*np.pi,k,endpoint=False)],[],[tuple(range(k))]); o=bpy.data.objects.new('mouth',bm); bpy.context.collection.objects.link(o); o.parent=g; bm.materials.append(lining)
+        ring=[(cuffr(END)*np.cos(a)*.975,cuffr(END)*np.sin(a)/1.10*.975,END+.002) for a in np.linspace(-np.pi/2+.18,1.5*np.pi-.18,40)]; tube('binding',ring,.035,edge,g)
         # laces on the palm side: eyelets down both sides of the slit, crossed, and pulled up to the hook
-        rows=np.linspace(.40,1.18,6); L=[hit(-.13,z,-1)+Vector((0,-.012,0)) for z in rows]; R=[hit(.13,z,-1)+Vector((0,-.012,0)) for z in rows]
+        rows=np.linspace(.40,END-.12,6); L=[hit(-.13,z,-1)+Vector((0,-.012,0)) for z in rows]; R=[hit(.13,z,-1)+Vector((0,-.012,0)) for z in rows]
         for p in L+R:
             bpy.ops.mesh.primitive_torus_add(major_radius=.030,minor_radius=.011,major_segments=24,minor_segments=10); e=bpy.context.object; e.parent=g; e.location=p; e.rotation_euler=(np.pi/2,0,0); e.data.materials.append(metal)
         for i in range(5):
@@ -78,6 +77,15 @@ def build(hook,scale=.112):
         inv=M.inverted()
         for p,off in ((L[-1],-.05),(R[-1],.05)):
             top=inv@Vector((off*scale,-.02*scale,0)); mid=(p+top)/2+Vector((off*.8,-.10,-.02)); tube('lace',[p+Vector((0,.02,0)),p+Vector((0,-.05,.05)),mid,top+Vector((0,0,-.25)),top],.017,lace,g)
+        # stitches on both sides of the welt that runs round the hand
+        for e in (-1, 1):
+            for off in (-.034, .034):
+                pts = []
+                for z in np.arange(-1.36, .20, .052):
+                    x_ = np.linspace(1.3 * e, 0, 400); y_ = seam(z) + off; d_ = shell(np.stack([x_, np.full(400, y_), np.full(400, z)], -1)); n_ = np.argmax(d_ < 0)
+                    if d_[n_] < 0: pts.append(Vector((float(x_[n_]) + .004 * e, y_, z)))
+                for a_, b_ in zip(pts, pts[1:]):
+                    if (a_ - b_).length < .16: tube('stitch', [a_.lerp(b_, .18), a_.lerp(b_, .5) + Vector((.004 * e, 0, 0)), a_.lerp(b_, .82)], .0062, thread, g, 1)
         # his name on the back of the cuff
         t=bpy.data.curves.new('name','FONT'); t.body='NOAH'; t.size=.25; t.align_x='CENTER'; t.align_y='CENTER'; t.space_character=1.12; t.resolution_u=6
         tmp=bpy.data.objects.new('tmp',t); bpy.context.collection.objects.link(tmp); t.extrude=.02
@@ -89,28 +97,21 @@ def build(hook,scale=.112):
             bmesh.ops.subdivide_edges(bm,edges=long,cuts=1); bmesh.ops.triangulate(bm,faces=bm.faces)
         bm.to_mesh(tm); bm.free()
         for v in tm.vertices:
-            x0,z0,up=v.co.x,v.co.y,v.co.z; s=hit(-x0*side,.80+z0,1); v.co=Vector((s.x,s.y+.004+max(0,up)*.4,s.z))
+            x0,z0,up=v.co.x,v.co.y,v.co.z; s=hit(-x0*side,.72+z0,1); v.co=Vector((s.x,s.y+.004+max(0,up)*.4,s.z))
         tm.materials.append(white); n=bpy.data.objects.new('name',tm); bpy.context.collection.objects.link(n); n.parent=g
     # handwraps: one long strip over the hook, one rolled up under it
-    def strip(x0,l,sw,ph,y):
-        """One end of a wrap: gathered where it goes over the hook, then falling open to its full width."""
-        k=34; W=.205; v=[]; f=[]
-        for i in range(k+1):
-            t=i/k; w=W*(.34+.66*min(1,t*3.2)**.7); cx=x0*(t*1.9 if t<.16 else .304+.696*(1-np.exp(-(t-.16)*4.2)))+sw*np.sin(t*5+ph)*t; cy=y*min(1,t*5)+.10*np.sin(t*4.2+ph*2)*t; cz=.10*np.sqrt(max(0,1-(t*14)**2))-l*t; tw=1.0*np.sin(t*3.1+ph)*t
-            for j in range(9):
-                u=j/8*2-1; fold=.05*np.sin(u*5+ph+t*2)*(1-.7*min(1,t*2)); v.append(((cx+u*w*np.cos(tw))*scale,(cy+u*w*np.sin(tw)+fold)*scale,cz*scale))
-        for i in range(k):
-            for j in range(8): n=i*9+j; f.append((n,n+1,n+10,n+9))
-        m=mesh('wrap',v,f); m.materials.append(wrap); o=bpy.data.objects.new('wrap',m); bpy.context.collection.objects.link(o); o.parent=root; q=o.modifiers.new('t','SOLIDIFY'); q.thickness=.0016; q=o.modifiers.new('s','SUBSURF'); q.render_levels=2
-    strip(-1.42,5.3,.10,.4,.35); strip(-1.0,4.5,.13,2.2,.62); strip(1.42,4.9,.12,1.1,.5)
+    def strip(x0, l, sway, ph, y, twist):
+        """One end of a wrap: gathered where it goes over the hook, then falling open, turning as it hangs and curling at the end."""
+        k, W = 90, .205; v = []; f = []; uv = []
+        for i in range(k + 1):
+            t = i / k; w = W * (.30 + .70 * min(1, t * 2.6) ** .7); cx = x0 * (1 - np.exp(-t * 5.5)) + sway * np.sin(t * 6 + ph) * t; cy = y * min(1, t * 5) + .12 * np.sin(t * 5.2 + ph * 2) * t + .16 * max(0, t - .86) ** 1.2 * 7; cz = .10 * np.sqrt(max(0, 1 - (t * 14) ** 2)) - l * t; tw = twist * (.5 * np.sin(t * 3.4 + ph) + .5 * t)
+            for j in range(13):
+                a = j / 12 * 2 - 1; fold = (.055 * np.sin(a * 5 + ph + t * 3) + .018 * np.sin(a * 11 + t * 9)) * (1 - .72 * min(1, t * 1.8)) + .006 * np.sin(t * 70 + a * 3); q = Vector((a * 1.1 + ph, t * 5.5 + ph * 3, ph)); fold += (.075 * noise.noise(q * 1.3) + .035 * noise.noise(q * 3.1)) * min(1, t * 3); cup = .05 * (a * a - .4) * np.sin(t * 7 + ph)
+                v.append(((cx + a * w * np.cos(tw) - (fold + cup) * np.sin(tw)) * scale, (cy + a * w * np.sin(tw) + (fold + cup) * np.cos(tw)) * scale, (cz + .10 * a * max(0, t - .9) * 5 + .012 * np.sin(a * 3 + t * 11)) * scale)); uv.append((j / 12, t * l / 5))
+        f = [(i * 13 + j, i * 13 + j + 1, i * 13 + j + 14, i * 13 + j + 13) for i in range(k) for j in range(12)]; m = mesh('wrap', v, f); u = m.uv_layers.new()
+        for q in m.loops: u.data[q.index].uv = uv[q.vertex_index]
+        o = add('wrap', m, wrap, parent=root); q = o.modifiers.new('t', 'SOLIDIFY'); q.thickness = .0011; o.modifiers.new('s', 'SUBSURF').render_levels = 1
+    strip(-.86, 4.5, .22, .4, .40, 2.3); strip(-.30, 5.1, .20, 2.6, .66, -2.0); strip(.92, 4.8, .20, 1.3, .52, 2.1)
     bpy.ops.mesh.primitive_cylinder_add(radius=.007,depth=.16); h=bpy.context.object; h.parent=root; h.location=(0,.05,.004); h.rotation_euler=(np.pi/2,0,0); h.data.materials.append(metal)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.013); h=bpy.context.object; h.parent=root; h.location=(0,-.03,.004); h.data.materials.append(metal)
     return root
-
-if __name__=='__main__':
-    bpy.ops.wm.read_factory_settings(use_empty=True); build((0,0,0)); s=bpy.context.scene
-    c=bpy.data.cameras.new('c'); c.lens=60; o=bpy.data.objects.new('c',c); s.collection.objects.link(o); o.location=(0,-1.25,-.25); o.rotation_euler=(np.pi/2,0,0); s.camera=o
-    for loc,p,col,size in (((-1,-1,.6),18,(1,.86,.7),.5),((1.2,.3,.2),14,(.4,.7,1),.6),((.3,-1.3,-.8),5,(.6,.8,1),.8)):
-        l=bpy.data.lights.new('l','AREA'); l.energy=p; l.color=col; l.size=size; q=bpy.data.objects.new('l',l); s.collection.objects.link(q); q.location=loc; q.rotation_euler=(Vector((0,0,-.25))-Vector(loc)).to_track_quat('-Z','Y').to_euler()
-    s.world=bpy.data.worlds.new('w'); s.world.use_nodes=True; s.world.node_tree.nodes['Background'].inputs[0].default_value=(.02,.03,.07,1)
-    s.render.engine='CYCLES'; s.cycles.samples=24; s.cycles.use_denoising=True; s.render.resolution_x=900; s.render.resolution_y=900; s.render.filepath='/tmp/rm/gloves.png'; s.view_settings.view_transform='AgX'; bpy.ops.render.render(write_still=True)

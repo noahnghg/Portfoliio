@@ -14,7 +14,6 @@ import { COMMITS, SCREENS, usePageFont as setPageFont, type ScreenName } from ".
  */
 const TALL = "(max-aspect-ratio: 1/1)";
 const NAMES = Object.keys(SCREENS) as ScreenName[];
-const SIGNS = Object.keys(plan.wide.signs) as (keyof typeof plan.wide.signs)[];
 /** Seconds: a look at the agents, the way past the other screens, and a moment with the whole room in focus. */
 const LOOK = 1.9, TRAVEL = 4.3, STAY = 0.5;
 /** Seconds after the room starts to blur: when the name starts to turn, how long a letter takes, and when the rest comes in. */
@@ -207,21 +206,15 @@ export default function Room() {
   );
   return (
     <div ref={roomRef} className="room">
-      <p className="visually-hidden">Noah’s desk at night, drawn in 3D: AI agents working in cmux, code being written, a trading chart and an order book, all simulated, and a chart of his {COMMITS} public commits. Outside the window is Toronto across the lake at dusk, with the CN Tower and imagined offices of Google, Microsoft, Meta, Amazon, Apple, NVIDIA and Netflix. A pair of laced boxing gloves hangs in the window with its handwraps.</p>
+      <p className="visually-hidden">Noah’s desk at night, modelled in 3D: AI agents working in cmux, code being written, a trading chart and an order book, all simulated, and a chart of his {COMMITS} public commits. Outside the window is Toronto across the lake at dusk, with the CN Tower and imagined offices of Google, Microsoft, Meta, Amazon, Apple, NVIDIA and Netflix. A pair of laced boxing gloves hangs in the window with its handwraps.</p>
       <div className="scene">
         <div className="layer" data-depth="120" aria-hidden="true">
           {picture("outside")}
-          {SIGNS.map((n) => {
-            const [x, y, wide] = plan.wide.signs[n], up = (plan.tall.signs as Partial<Record<string, number[]>>)[n];
-            const style = { "--x": x, "--y": y, "--w": wide, ...(up && { "--tx": up[0], "--ty": up[1], "--tw": up[2] }) } as React.CSSProperties;
-            // eslint-disable-next-line @next/next/no-img-element
-            return <img key={n} className={up ? "sign" : "sign sign-wide"} style={style} src={`/room/logos/${n}.svg`} alt="" draggable={false} />;
-          })}
         </div>
         <div className="layer" data-depth={plan.wide.wall} aria-hidden="true">
           {picture("wall")}
         </div>
-        <div className="layer layer-gloves" data-depth="3.3" data-tall="2.1" aria-hidden="true">
+        <div className="layer layer-gloves" data-depth="3.95" data-tall="2.65" aria-hidden="true">
           <div className="gloves" data-gloves>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <div data-sway><img src="/room/gloves.webp" width={720} height={800} alt="" draggable={false} /></div>
@@ -230,6 +223,8 @@ export default function Room() {
         <div className="layer" data-desk data-depth={plan.wide.far}>
           {picture("desk", true)}
           {NAMES.map((n) => <canvas key={n} data-screen={n} className="live-screen" style={{ width: SCREENS[n].w, height: SCREENS[n].h }} aria-hidden="true" />)}
+          {/* What the glass of the screens mirrors, over what they show. */}
+          {picture("shine")}
           {NAMES.map((n) => <button key={n} type="button" data-screen={n} className="lean" aria-label={`Lean in to ${SCREENS[n].label}`} />)}
         </div>
       </div>
