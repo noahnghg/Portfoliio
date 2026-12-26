@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Mark from "./Mark";
-import Stage from "./_components/stage/Stage";
+import Market from "./_components/market/Market";
+import Tape from "./_components/market/Tape";
 import Motion from "./_components/Motion";
 import { CompanyLogo, Tech } from "./_components/Logos";
 import { techIcons } from "./icons";
@@ -16,22 +17,30 @@ const sections = [
   { href: "#contact", label: "Contact" },
 ];
 
-/** One line of the name. Each letter can be knocked about; assistive tech reads the full name instead. */
-function Fighter({ name }: { name: string }) {
-  return <span className={`fighter fighter-${name.toLowerCase()}`} aria-hidden="true">{[...name].map((c, n) => <span key={n}>{c}</span>)}</span>;
+/** One line of the name, a reel for each letter. Assistive tech reads the full name instead. */
+function NameLine({ text }: { text: string }) {
+  return <span className="name-line" aria-hidden="true">{[...text].map((c, n) => <span key={n} className="reel"><span>{c}</span></span>)}</span>;
 }
 
-/** A shuttle on its way over, for the smash. */
-function Shuttle() {
+/** Five shots of a rally over the net, each a little flatter and faster than the last. */
+const rally = ["M60 232C150 20 330 6 520 214", "M520 214C420 40 250 24 96 206", "M96 206C200 66 350 62 488 190", "M488 190C400 96 262 92 132 184", "M132 184C260 112 400 128 556 268"];
+function Rally() {
   return (
-    <svg className="shuttle" viewBox="0 0 400 260" aria-hidden="true">
-      <path className="shuttle-path" d="M8 236Q150 -40 372 44" pathLength={1} />
-      <g className="shuttle-body">
-        <path className="shuttle-skirt" d="M8 -7L-26 -17Q-31 0 -26 17L8 7Z" />
-        <path className="shuttle-ribs" d="M8 -3L-28 -9M8 0H-29M8 3L-28 9" />
-        <path className="shuttle-cork" d="M8 -7H12A7 7 0 0 1 12 7H8Z" />
-      </g>
+    <svg className="drawing rally" viewBox="0 0 600 300" aria-hidden="true">
+      <path className="court" d="M20 276H580M300 276V196" />
+      {rally.map((d, n) => <path key={d} className="shot-path" d={d} pathLength={1} style={i(n)} />)}
+      <circle className="landing" cx="556" cy="268" r="6" />
     </svg>
+  );
+}
+
+/** Boxers call punches by number. This combination is drawn as a chart of four beats. */
+const combo = [[1, "Jab"], [2, "Cross"], [3, "Hook"], [2, "Cross"]] as const;
+function Combo() {
+  return (
+    <ol className="drawing combo">
+      {combo.map(([n, punch], k) => <li key={k} style={{ ...i(k), "--n": n } as React.CSSProperties}><strong>{n}</strong><i aria-hidden="true" /><span>{punch}</span></li>)}
+    </ol>
   );
 }
 
@@ -41,7 +50,7 @@ export default function Home() {
       <Motion />
 
       <a className="skip" href="#about">Skip to content</a>
-      <header className="bar" data-on="navy">
+      <header className="bar" data-on="ink">
         <div className="container bar-row">
           <a href="#top" className="bar-mark" aria-label="Noah Nguyen, back to top"><Mark size={36} /></a>
           <nav aria-label="Sections">
@@ -50,22 +59,25 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ───────── Hero: the ring ───────── */}
-      <section id="top" className="hero" data-tone="navy">
-        <Stage />
-        <h1 className="hero-name">
-          <span className="visually-hidden">Noah Nguyen</span>
-          <Fighter name="NOAH" />
-          <Fighter name="NGUYEN" />
-        </h1>
+      {/* ───────── Hero: the chart, the name and the tape ───────── */}
+      <section id="top" className="hero" data-tone="ink">
+        <div className="plot">
+          <Market />
+          <h1 className="hero-name">
+            <span className="visually-hidden">Noah Nguyen</span>
+            <NameLine text="Noah" />
+            <NameLine text="Nguyen" />
+          </h1>
+        </div>
         <div className="hero-note enter" style={i(0)}>
           <p>I build distributed systems, retrieval engines and AI agents that hold up under real load.</p>
           <div className="hero-actions">
             <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
             <a href="/resume.pdf" className="btn btn-line" {...ext}>Résumé (PDF)</a>
-            <button type="button" className="btn btn-text" data-encore disabled>Box again</button>
+            <button type="button" className="btn btn-text" data-encore disabled>Play again</button>
           </div>
         </div>
+        <Tape />
       </section>
 
       <main>
@@ -163,12 +175,11 @@ export default function Home() {
           </div>
           <div className="life-pair">
             <article className="badminton" data-in>
-              <Shuttle />
-              <Image className="player" src="/figure/smash.webp" alt="The 3D Noah leaping for a smash, racket up" width={518} height={1310} sizes="(max-width: 60rem) 60vw, 26vw" />
+              <Rally />
               <div className="life-text"><h3>{offClock[0].name}</h3><p>{offClock[0].line}</p></div>
             </article>
             <article className="boxing" data-in>
-              <Image className="player" src="/figure/jab.webp" alt="The 3D Noah in boxing gloves, throwing a jab" width={681} height={1291} sizes="(max-width: 60rem) 70vw, 32vw" />
+              <Combo />
               <div className="life-text"><h3>{offClock[1].name}</h3><p>{offClock[1].line}</p></div>
             </article>
           </div>

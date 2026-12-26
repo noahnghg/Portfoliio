@@ -21,60 +21,80 @@
 .btn-primary:hover { background: var(--color-line); }
 .btn-line { border-color: currentColor; }
 .btn-line:hover { background: var(--color-line); border-color: var(--color-line); color: var(--color-ink); }
-[data-tone="sky"] .btn-primary, .hero-note .btn-primary { background: var(--color-ink); color: var(--color-line); }
-[data-tone="sky"] .btn-primary:hover, .hero-note .btn-primary:hover { background: var(--color-line); color: var(--color-ink); }
+[data-tone="sky"] .btn-primary { background: var(--color-ink); color: var(--color-line); }
+[data-tone="sky"] .btn-primary:hover { background: var(--color-line); color: var(--color-ink); }
 
 /* ───────────── Bar ───────────── */
 .skip { position: fixed; z-index: 60; left: var(--gutter); top: 0; padding: var(--space-sm) var(--space-md); background: var(--color-line); color: var(--color-ink); font-weight: 650; transform: translateY(-110%); }
 .skip:focus-visible { transform: translateY(var(--space-sm)); }
-/* Not quite opaque: Chrome cuts the bottom off a WebGL canvas that lies under a fully opaque layer. */
-.bar { opacity: 0.999; position: fixed; inset: 0 0 auto; z-index: 50; background: var(--color-base); color: var(--color-line); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.bar { position: fixed; inset: 0 0 auto; z-index: 50; background: var(--color-base); color: var(--color-line); transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .bar-row { display: flex; align-items: center; justify-content: space-between; height: 72px; }
 .bar nav { display: flex; gap: var(--space-nav); }
 .bar nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
-.bar nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.bar nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .bar[data-on="paper"] { background: var(--color-paper); color: var(--color-ink); }
 .bar[data-on="ink"] { background: var(--color-ink); }
 .bar[data-on="sky"] { background: var(--color-sky); color: var(--color-ink); }
 .bar[data-on="blue"] { background: var(--color-blue); }
 
-/* ───────────── Hero ───────────── */
-.hero { --name: min(17.5vw, 27svh); position: relative; height: 100svh; min-height: 560px; overflow: clip; background: var(--color-ink); color: var(--color-line); }
-html:not(.js) .hero { background: linear-gradient(var(--color-ink) 60%, var(--color-sky) 60%); }
-.ring, .figure { position: absolute; inset: 0; width: 100%; height: 100%; }
-.figure { z-index: 1; pointer-events: none; }
-/* Two lines of one width: the short one runs wide, the long one runs narrow. */
-.hero-name { position: absolute; top: calc(72px + 4svh); left: 0; right: 0; display: grid; justify-items: center; font-size: var(--name); font-weight: 850; line-height: 0.76; letter-spacing: -0.02em; pointer-events: none; user-select: none; }
-.fighter { display: block; white-space: nowrap; }
-.fighter > span { display: inline-block; }
-.fighter-noah { font-stretch: 125%; }
-.fighter-nguyen { font-stretch: 84%; }
-/* On a wide screen he sits between the sentence and the buttons. */
-.hero-note { z-index: 2; position: absolute; inset: auto var(--gutter) calc(5svh + 8px); display: flex; align-items: flex-end; justify-content: space-between; gap: 32vw; color: var(--color-ink); pointer-events: none; }
-.hero-note > * { flex: 1 1 0; }
-.hero-note p { max-width: 21ch; font-size: clamp(1.125rem, 1.75vw, 1.875rem); line-height: 1.22; font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
-.hero-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-sm); }
-.hero-actions > * { pointer-events: auto; }
-.btn-text { padding-inline: var(--space-sm); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.btn-text:hover { text-decoration-thickness: 4px; }
+/* ───────────── Hero: chart, name, tape ───────────── */
+.hero { --name: min(11.8vw, 20.5svh); position: relative; display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); height: 100svh; min-height: 600px; padding-top: 72px; overflow: clip; }
+.plot { position: relative; min-height: 0; }
+.chart { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+.hero-name { position: absolute; left: calc(var(--gutter) - 0.05em); top: 0.14em; font-size: var(--name); font-weight: 350; line-height: 0.84; letter-spacing: -0.035em; pointer-events: none; user-select: none; }
+.name-line { display: block; white-space: nowrap; }
+/* A reel shows one row. The cut leaves room for the tail of a g or a y. */
+.reel { position: relative; display: inline-block; clip-path: inset(-0.1em -0.3em -0.2em); }
+.reel > span { display: inline-block; }
+.reel > .figure { position: absolute; inset: 0 -0.2em; text-align: center; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; scale: 0.93; transform-origin: 50% 78%; will-change: translate; }
+
+/* The point on the line, and what it says. */
+.tip { position: absolute; left: 0; top: 0; pointer-events: none; }
+.tip-dot { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-sky); box-shadow: 0 0 0 3px var(--color-ink); }
+.ready .tip-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--color-sky); animation: pulse 2.6s var(--ease-out) 3; }
+@keyframes pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(4.5); opacity: 0; } }
+.tip p { position: absolute; right: 16px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; line-height: 1.2; background: var(--color-ink); }
+.tip[data-side="right"] p { right: auto; left: 16px; align-items: flex-start; }
+.tip strong { font: 400 clamp(1.75rem, 2.6vw, 2.75rem) / 1 var(--font-serif); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; }
+.tip span { font-size: 0.8125rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-on-dark-2); }
+
+.hero-note { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg) var(--space-2xl); padding: var(--space-lg) var(--gutter); }
+.hero-note p { max-width: 38ch; font: 400 clamp(1.1875rem, 1.6vw, 1.625rem) / 1.25 var(--font-serif); letter-spacing: -0.01em; text-wrap: balance; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.btn-text { padding-inline: var(--space-sm); text-decoration: underline; text-underline-offset: 5px; }
+.btn-text:hover { text-decoration-thickness: 2px; }
 /* Its place is kept, so nothing moves when it appears. */
 .btn-text:disabled { visibility: hidden; }
-html:not(.js) .btn-text { display: none; }
+html:not(.js) :is(.btn-text, .tip, .tape-stop) { display: none; }
+html:not(.js) .hero { grid-template-rows: 62svh auto auto; height: auto; min-height: 0; }
 
-.skip-intro { position: absolute; right: var(--gutter); top: var(--space-md); padding: var(--space-sm) 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; display: none; }
+/* The tape. It moves by exactly one copy, so the loop has no seam. */
+.tape { position: relative; display: flex; align-items: center; height: 56px; border-top: var(--rule) solid var(--color-rule); overflow: clip; }
+.tape-run { display: flex; animation: tape 48s linear infinite; }
+.tape:hover .tape-run, .tape[data-paused] .tape-run, .intro .tape-run { animation-play-state: paused; }
+.tape ul { display: flex; flex: none; }
+.tape li { display: flex; align-items: baseline; gap: 0.5em; padding-inline: var(--space-xl); border-left: var(--rule) solid var(--color-rule); white-space: nowrap; font-size: 0.875rem; color: var(--color-on-dark-2); }
+.tape strong { display: inline-flex; align-items: baseline; gap: 0.25em; font: 450 1.375rem / 1 var(--font-serif); font-variant-numeric: lining-nums; color: var(--color-line); }
+.tape li svg { width: 0.42em; height: 0.36em; align-self: center; fill: var(--color-sky); }
+.tape-stop { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 56px; height: 100%; background: var(--color-ink); border-left: var(--rule) solid var(--color-rule); }
+.tape-stop svg { width: 14px; height: 14px; fill: currentColor; }
+.tape-stop:focus-visible { outline-offset: -6px; }
+@keyframes tape { to { transform: translateX(-50%); } }
 
-/* The opening: each punch brings in one line of the name, and the last one the rest. */
-.intro :is(.hero-note, .bar) { visibility: hidden; }
-.intro .hero:not(.one) .fighter-noah, .intro .hero:not(.two) .fighter-nguyen { visibility: hidden; }
+.skip-intro { position: fixed; z-index: 55; right: var(--gutter); top: 14px; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; display: none; }
+
+/* The opening: only the chart and its figures, until the figures become the name. */
+.intro :is(.hero-note, .bar, .tape) { visibility: hidden; }
+.js .hero:not(.live) :is(.name-line, .tip) { visibility: hidden; }
 .intro .skip-intro { display: block; }
-.ready .enter { animation: enter 0.6s var(--ease-out) both; animation-delay: calc(0.1s + var(--i) * 90ms); }
-.ready .bar { animation: enter-bar 0.5s var(--ease-out) 0.2s backwards; }
+.ready .enter { animation: enter 0.8s var(--ease-out) both; animation-delay: calc(var(--i) * 90ms); }
+.ready :is(.bar, .tape) { animation: enter-bar 0.8s var(--ease-out) 0.15s backwards; }
 @keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes enter-bar { from { opacity: 0; } to { opacity: 0.999; } }
+@keyframes enter-bar { from { opacity: 0; } to { opacity: 1; } }
 
 /* ───────────── Statement and kit ───────────── */
 .about { padding-block: var(--space-section-l) var(--space-3xl); }
-.statement { max-width: 25em; font-size: var(--text-statement); font-weight: 600; font-stretch: 108%; line-height: 1.18; letter-spacing: -0.025em; }
+.statement { max-width: 25em; font-size: var(--text-statement); font-family: var(--font-serif); font-weight: 400; line-height: 1.16; letter-spacing: -0.02em; }
 .kit { margin-top: var(--space-section-s); }
 .kit-title { font-size: var(--text-title); margin-bottom: var(--space-lg); }
 /* The tools run on like a sentence, each with its own mark. */
@@ -157,7 +177,7 @@ html:not(.js) .btn-text { display: none; }
 .case-left .case-text { order: 2; }
 .case-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
 .case-kind { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); font-weight: 600; }
-.case h3 { font-size: clamp(2.5rem, 3.8vw, 4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.92; }
+.case h3 { font-size: clamp(2.75rem, 4.2vw, 4.5rem); letter-spacing: -0.035em; line-height: 0.95; }
 .case-summary { font-size: var(--text-lead); line-height: 1.5; }
 .case-stack { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-md); font-size: var(--text-sm); font-weight: 600; }
 .case-stack li { display: inline-flex; align-items: center; gap: var(--space-xs); }
@@ -170,7 +190,7 @@ html:not(.js) .btn-text { display: none; }
 .view { position: absolute; inset: 0; }
 .shot { object-position: var(--focus); position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 
-.work-outro { padding-block: var(--space-3xl); font-size: var(--text-title); font-weight: 650; letter-spacing: -0.02em; }
+.work-outro { padding-block: var(--space-3xl); font: 400 var(--text-title) / 1.15 var(--font-serif); letter-spacing: -0.02em; }
 .work-outro .container { display: block; }
 
 /* ───────────── Off the clock ───────────── */
@@ -179,42 +199,40 @@ html:not(.js) .btn-text { display: none; }
 .life { display: flex; flex-direction: column; min-height: 100svh; padding-top: calc(72px + var(--space-xl)); }
 .life-head { margin-bottom: var(--space-xl); }
 .life-pair { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.life-pair article { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 24rem; padding: var(--space-panel); color: var(--color-line); overflow: clip; }
-.life-pair h3 { font-size: clamp(1.875rem, 4vw, 4.5rem); white-space: nowrap; }
-.life-text { max-width: min(24ch, 46%); }
-.life-text p { margin-top: var(--space-md); font-size: var(--text-lead); }
+.life-pair article { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-xl); min-height: 24rem; padding: var(--space-panel); color: var(--color-line); }
+.life-pair h3 { font-size: clamp(2.25rem, 4vw, 4.5rem); }
+.life-text p { max-width: 40ch; margin-top: var(--space-sm); font-size: var(--text-lead); }
 .badminton { background: var(--color-blue); }
 .boxing { background: var(--color-ink); }
-.player { position: absolute; z-index: -1; width: auto; max-width: none; }
-.badminton .player { right: 9%; bottom: 5%; height: 90%; }
-.boxing .player { right: 6%; bottom: 0; height: 92%; }
+.drawing { flex: 1; width: 100%; min-height: 11rem; max-height: 24rem; }
 
-.shuttle { position: absolute; z-index: -1; left: 5%; top: 7%; width: 46%; overflow: visible; }
-.shuttle path { fill: none; stroke: var(--color-line); stroke-width: 3; stroke-linecap: round; }
-.shuttle .shuttle-path { stroke: var(--color-sky); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.6; }
-.shuttle-body { offset-path: path("M8 236Q150 -40 372 44"); offset-distance: 62%; }
-.shuttle .shuttle-skirt { fill: var(--color-line); stroke: none; }
-.shuttle .shuttle-ribs { stroke: var(--color-blue); stroke-width: 1.4; opacity: 0.6; }
-.shuttle .shuttle-cork { fill: var(--color-glove); stroke: none; }
+.rally path { fill: none; stroke: var(--color-line); stroke-width: 1.2; }
+.rally .court { opacity: 0.55; }
+.rally .shot-path { stroke-width: 2.2; stroke: var(--color-sky); opacity: calc(0.28 + var(--i) * 0.18); stroke-dasharray: 1; }
+.rally .landing { fill: var(--color-line); }
 
-/* He arrives with the move: up for the smash, forward for the jab. */
-.js .life-pair article:not(.in) .player { opacity: 0; }
-.js .badminton.in .player { animation: leap 0.8s var(--ease-out) both; transform-origin: 60% 100%; }
-.js .boxing.in .player { animation: lunge 0.6s var(--ease-out) 0.15s both; transform-origin: 30% 100%; }
-.js .badminton:not(.in) .shuttle-path { stroke-dashoffset: 1; }
-.js .badminton.in .shuttle-path { animation: trace 0.9s var(--ease-out) both; }
-.js .badminton.in .shuttle-body { animation: fly 0.9s var(--ease-out) both; }
-@keyframes leap { from { opacity: 0; transform: translateY(26%) rotate(-7deg); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
-@keyframes lunge { from { opacity: 0; transform: translateX(16%) scale(0.88); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+.combo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.combo li { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+.combo strong { font: 350 clamp(3rem, 6vw, 6.5rem) / 0.9 var(--font-serif); font-variant-numeric: lining-nums; letter-spacing: -0.03em; }
+.combo i { flex: 0 1 calc(var(--n) * 17%); width: 2px; margin-top: var(--space-sm); background: var(--color-sky); transform-origin: bottom; }
+.combo span { padding-top: var(--space-xs); border-top: var(--rule) solid var(--color-on-dark-2); font-size: var(--text-sm); font-weight: 500; }
+
+/* The rally is played shot by shot, the combination lands beat by beat. */
+.js .badminton:not(.in) .shot-path { stroke-dashoffset: 1; }
+.js .badminton.in .shot-path { animation: trace calc(0.75s - var(--i) * 0.08s) var(--ease-in-out) both; animation-delay: calc(var(--i) * 0.52s); }
+.js .badminton:not(.in) .landing, .js .boxing:not(.in) :is(strong, i) { opacity: 0; }
+.js .badminton.in .landing { animation: enter-bar 0.2s 2.45s both; }
+.js .boxing.in i { animation: rise 0.35s var(--ease-out) both; animation-delay: calc(0.2s + var(--i) * 0.26s); }
+.js .boxing.in strong { animation: enter 0.4s var(--ease-out) both; animation-delay: calc(0.26s + var(--i) * 0.26s); }
 @keyframes trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes fly { from { offset-distance: 0%; } to { offset-distance: 62%; } }
+@keyframes rise { from { transform: scaleY(0); } to { transform: none; } }
 
 /* ───────────── Contact: the last screen ───────────── */
 .contact .container { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-xl); min-height: 100svh; padding-block: calc(72px + var(--space-2xl)) var(--space-lg); }
-.contact h2 { max-width: 15ch; font-size: clamp(2.5rem, min(7vw, 13svh), 7.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; }
+.contact h2 { max-width: 15ch; font-size: clamp(2.5rem, min(7vw, 13svh), 7.5rem); letter-spacing: -0.035em; line-height: 0.98; }
 .contact-mail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-lg) var(--space-xl); }
-.contact-mail a { font-size: clamp(1.25rem, 3.3vw, 3.25rem); font-weight: 650; letter-spacing: -0.025em; overflow-wrap: anywhere; }
-.contact-mail a:hover { text-decoration-thickness: 5px; }
+.contact-mail a { font: 400 clamp(1.375rem, 3.5vw, 3.5rem) / 1.2 var(--font-serif); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.contact-mail a:hover { text-decoration-thickness: 3px; }
 .contact-end { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm) var(--space-xl); padding-top: var(--space-md); border-top: var(--rule) solid var(--color-ink); font-weight: 550; }
 .contact-end ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-xl); }
 .contact-end a { display: inline-block; padding-block: var(--space-xs); }
@@ -236,8 +254,7 @@ html:not(.js) .btn-text { display: none; }
   .case-left .screen { border-left: var(--rule) solid var(--color-ink); border-right: 0; border-radius: 14px 0 0 14px; }
   .screen { height: 38svh; }
   .life-pair { grid-template-columns: minmax(0, 1fr); }
-  .life-pair article { min-height: 26rem; }
-  .life-text { max-width: 52%; }
+  .life-pair article { min-height: 28rem; }
 }
 @media (max-width: 40rem) {
   .bar nav { gap: var(--space-md); }
@@ -251,29 +268,36 @@ html:not(.js) .btn-text { display: none; }
   .life-head { margin-bottom: var(--space-md); }
   .life-head .section-title { font-size: 3rem; }
   .life-pair article { min-height: 0; padding-block: var(--space-lg); }
+  .life-pair article { gap: var(--space-md); }
+  .drawing { min-height: 7rem; }
+  .combo strong { font-size: 3.25rem; }
   .life-pair h3 { font-size: 2.25rem; }
   .life-text p { margin-top: var(--space-xs); }
 }
 
-/* Upright screens: the text and buttons go under him. */
+/* Upright screens: the name runs the full width above the chart, and the text stacks under it. */
 @media (max-aspect-ratio: 9/10) {
-  .hero { --name: min(23.5vw, 20svh); }
-  .hero-name { top: calc(72px + 3svh); }
-  .hero-note { flex-direction: column; align-items: center; gap: var(--space-md); bottom: 3.5svh; text-align: center; }
-  .hero-note > * { flex: none; }
-  .hero-note p { max-width: 27ch; }
-  .hero-actions { justify-content: center; }
+  .hero { --name: min(27vw, 15svh); }
+  .hero-note { flex-direction: column; align-items: flex-start; gap: var(--space-md); padding-block: var(--space-md); }
+  .btn-text { min-height: 44px; }
 }
-@media (max-aspect-ratio: 9/10) and (max-height: 45rem) {
-  .hero-note { gap: var(--space-sm); }
-  .hero-note p { font-size: 1rem; }
+@media (max-width: 40rem) {
   .hero-actions .btn { min-height: 46px; padding-inline: var(--space-md); }
+  .hero-actions .btn-text { padding-inline: 0; }
+  .tape li { padding-inline: var(--space-lg); }
 }
+/* Small upright phones scroll a little, so that the chart keeps its height. */
+@media (max-aspect-ratio: 9/10) and (max-height: 46rem) { .hero { --name: 6.25rem; min-height: 46rem; } }
+@media (max-width: 22rem) { .hero { --name: 5.25rem; } }
+/* Low laptop screens. */
+@media (min-aspect-ratio: 9/10) and (max-height: 45rem) { .hero { --name: 17svh; } }
 /* A phone on its side. */
 @media (min-aspect-ratio: 9/10) and (max-height: 32rem) {
-  .hero { --name: 25svh; min-height: 340px; }
-  .hero-note { bottom: 5svh; }
-  .hero-note p { font-size: 0.9375rem; }
+  .hero { --name: 5.25rem; min-height: 500px; }
+  .hero-note { padding-block: var(--space-sm); }
+  .hero-note p { font-size: 1rem; }
+  .hero-actions .btn { min-height: 44px; }
+  .tape { height: 44px; }
 }
 
 /* A phone on its side is too short to hold the text and the screens at once. */
@@ -291,7 +315,10 @@ html:not(.js) .shot:not(:first-child) { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js .kit-list li, .js .life-pair .player, .js .stop :is(.ball, .block, .olg-tri, .fpt-word, .uofc),   .js .badminton .shuttle-path { stroke-dashoffset: 0; }
+  .js .kit-list li, .js .life-pair .landing, .js .life-pair :is(strong, i), .js .stop :is(.ball, .block, .olg-tri, .fpt-word, .uofc) { opacity: 1 !important; }
+  .js .badminton .shot-path { stroke-dashoffset: 0 !important; }
+  .tape-run { width: 100%; overflow-x: auto; }
+  .tape-run ul + ul, .tape-stop { display: none; }
   .js .contact h2 { clip-path: none; }
   .btn-text { display: none; }
   .case { height: auto; }

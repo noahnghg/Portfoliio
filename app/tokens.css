@@ -1,6 +1,6 @@
-/* Hallmark · redesign: full · theme: custom · idea: "a boxer turns into a computer scientist, sits down in the ring and starts the site" · paper: dark navy, sky blue, white · accent: sky blue · face: Archivo, one family across its width axis */
+/* Hallmark · redesign: full · theme: custom · idea: "a market chart of his work opens the page, and its figures turn into his name" · paper: dark navy, sky blue, white · accent: sky blue · faces: Newsreader for headings and figures, Archivo for the rest */
 :root {
-  /* Dark navy and sky blue. Everything louder comes from the gloves, the logos and the product screens. */
+  /* Dark navy and sky blue. Everything louder comes from the logos and the product screens. */
   --color-base: oklch(26% 0.082 262);
   --color-blue: oklch(45% 0.145 258);
   --color-sky: oklch(81% 0.115 232);
@@ -14,8 +14,8 @@
   --color-text-2: oklch(40% 0.045 260);
   --color-on-dark-2: oklch(86% 0.03 240);
 
-  /* The halftone light in the hall behind the ring. */
-  --ring-dots: oklch(37% 0.125 260);
+  /* Hairlines on the dark ground. */
+  --color-rule: oklch(98% 0.008 240 / 0.13);
 
   /* Colours that belong to the things shown. */
   --color-olg-blue: oklch(54% 0.14 253);
@@ -25,15 +25,15 @@
   --color-fpt-blue: oklch(51% 0.14 250);
   --color-fpt-orange: oklch(69% 0.185 46);
   --color-fpt-green: oklch(66% 0.195 149);
-  --color-glove: oklch(52% 0.19 27);
   --color-tap: oklch(81% 0.115 232 / 0.35);
   --color-white: oklch(100% 0 0);
 
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
-  --text-section: clamp(2.75rem, 6.4vw, 7rem);
+  --text-section: clamp(3rem, 7vw, 7.5rem);
   --text-statement: clamp(1.75rem, 3.5vw, 3.75rem);
-  --text-title: clamp(1.875rem, 3vw, 3.25rem);
+  --text-title: clamp(2rem, 3.2vw, 3.5rem);
   --text-lead: clamp(1.125rem, 0.5vw + 1rem, 1.4375rem);
   --text-md: 1rem;
   --text-sm: 0.9375rem;
@@ -44,11 +44,10 @@
   --space-section-s: clamp(72px, 9vw, 144px); --space-section: clamp(96px, 12vw, 180px); --space-section-l: clamp(96px, 15vw, 220px);
   --gutter: clamp(20px, 4.4vw, 72px);
   --container: 1760px;
-  --rule: 3px;
+  --rule: 1px;
   --radius: 6px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-land: cubic-bezier(0.3, 1.5, 0.5, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 700ms;
 }

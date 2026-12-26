@@ -9,6 +9,17 @@ export const socials = [
 export const intro =
   "I like building distributed and AI/ML systems: pipelines, retrieval engines and agents that hold up under real load. Right now that means enterprise AI at OLG in Toronto, alongside Computer Science at the University of Calgary.";
 
+/** Results from the résumé, for the tape under the chart. `down` marks a figure that fell, which is the good direction for all of them. */
+export const figures: { where: string; value: string; what: string; down?: boolean }[] = [
+  { where: "OLG", value: "92%", what: "precision matching people to skills" },
+  { where: "OLG", value: "40%", what: "indexing time", down: true },
+  { where: "OLG", value: "900+", what: "documents kept in sync" },
+  { where: "OLG", value: "60%", what: "time to draft a story", down: true },
+  { where: "Deep Notes", value: "74%", what: "index size", down: true },
+  { where: "Deep Notes", value: "<200 ms", what: "to search 5,000 notes" },
+  { where: "Deep Notes", value: "250+", what: "downloads" },
+];
+
 export const journey = [
   {
     mark: "OLG",
