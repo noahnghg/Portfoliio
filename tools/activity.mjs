@@ -1,5 +1,5 @@
 /**
- * Refreshes app/activity.json, the data behind the chart in the hero: public commits by noahnghg, per week.
+ * Refreshes app/activity.json, the data behind the commit chart on the laptop in the hero: public commits by noahnghg, per week.
  * It asks GitHub's public commit search without signing in, so private work never ends up in the count.
  *
  *   node tools/activity.mjs

@@ -1,6 +1,6 @@
 /**
- * The name, set in reels like the figures of a counter. The first line counts commits and the second
- * shows the year and month. When the count is done, every reel runs on for a few figures and stops at its letter.
+ * The name, set in reels like the figures of a counter. The first line starts as the year and the second as his
+ * number of commits. Every reel runs on for a few figures and stops at its letter.
  */
 type Reel = { el: HTMLElement; letter: HTMLElement; near: HTMLElement; next: HTMLElement; digit: number };
 /** One turn of a reel, in ems: far enough apart that a tail never shows in the row above. */

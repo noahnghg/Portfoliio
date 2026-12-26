@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Mark from "./Mark";
-import Market from "./_components/market/Market";
-import Tape from "./_components/market/Tape";
+import Room from "./_components/room/Room";
+import Tape from "./_components/room/Tape";
 import Motion from "./_components/Motion";
 import { CompanyLogo, Tech } from "./_components/Logos";
 import { techIcons } from "./icons";
@@ -59,10 +59,10 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ───────── Hero: the chart, the name and the tape ───────── */}
+      {/* ───────── Hero: the room, the name and the tape ───────── */}
       <section id="top" className="hero" data-tone="ink">
         <div className="plot">
-          <Market />
+          <Room />
           <h1 className="hero-name">
             <span className="visually-hidden">Noah Nguyen</span>
             <NameLine text="Noah" />
