@@ -13,7 +13,7 @@ const boot = `(function(c){c.add("js");if(!location.hash){c.add("intro");setTime
 export const metadata: Metadata = {
   title: "Noah Nguyen, software engineer",
   description:
-    "Noah Nguyen, software engineer building distributed and AI/ML systems. Applied AI Engineer at OLG, B.Sc. Computer Science at the University of Calgary.",
+    "Noah Nguyen, software engineer building distributed and AI/ML systems. Software Engineer Co-op, AI/ML at OLG, B.Sc. Computer Science at the University of Calgary.",
 };
 
 export const viewport: Viewport = { themeColor: "#030d26", viewportFit: "cover" };
