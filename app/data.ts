@@ -11,31 +11,31 @@ export const intro =
 
 /** Results from the résumé, for the tape under the room. `down` marks a figure that fell, which is the good direction for all of them. */
 export const figures: { where: string; value: string; what: string; down?: boolean }[] = [
-  { where: "OLG", value: "92%", what: "precision matching people to skills" },
+  { where: "OLG", value: "92%", what: "precision matching roles to skills" },
   { where: "OLG", value: "40%", what: "indexing time", down: true },
   { where: "OLG", value: "900+", what: "documents kept in sync" },
   { where: "OLG", value: "60%", what: "time to draft a story", down: true },
-  { where: "Deep Notes", value: "74%", what: "index size", down: true },
+  { where: "Deep Notes", value: "75%", what: "memory for AI embeddings", down: true },
   { where: "Deep Notes", value: "<200 ms", what: "to search 5,000 notes" },
-  { where: "Deep Notes", value: "250+", what: "downloads" },
+  { where: "Deep Notes", value: "300+", what: "downloads" },
 ];
 
 export const journey = [
   {
     mark: "OLG",
-    role: "Applied AI Engineer (Co-op)",
+    role: "Software Engineer Co-op, AI/ML",
     org: "Ontario Lottery and Gaming Corporation",
     place: "Toronto",
-    dates: "2026 to now",
+    dates: "May to Dec 2026",
     current: true,
     summary:
-      "Building an enterprise AI platform that helps OLG reshape its workforce: search that understands skills, pipelines that keep company knowledge in sync, and agents that take the busywork out of writing tickets and stories.",
+      "Built an enterprise AI platform that helps OLG reshape its workforce: search that understands skills, pipelines that keep company knowledge in sync, and agents that take the busywork out of writing tickets and stories. In January 2027 I start there as an Advanced Analytics and Performance Analyst.",
   },
   {
     mark: "FPT",
     role: "Software Engineer Intern",
     org: "FPT Software",
-    place: "Ho Chi Minh City",
+    place: "Remote",
     dates: "Summer 2025",
     current: false,
     summary:
@@ -143,7 +143,7 @@ export const projects: Project[] = [
 ];
 
 export const marquee = [
-  "Python", "TypeScript", "Go", "FastAPI", "Azure", "Databricks", "Kafka", "gRPC",
+  "Python", "TypeScript", "Go", "FastAPI", "Azure", "Databricks", "gRPC",
   "PyTorch", "LangChain", "MCP", "PostgreSQL", "Docker", "React", "Ollama", "Gemini",
 ];
 
