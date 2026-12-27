@@ -73,7 +73,6 @@ export default function Home() {
           <p className="hero-line">{line.split(" ").map((w, n) => <span key={n}><span style={i(n)}>{`${w} `}</span></span>)}</p>
           <div className="hero-actions">
             <a href={`mailto:${EMAIL}`} className="btn btn-primary">Get in touch</a>
-            <a href="/resume.pdf" className="btn btn-line" {...ext}>Résumé (PDF)</a>
             <span className="hero-extras">
               <button type="button" className="btn btn-text" data-look disabled>Look around</button>
               <button type="button" className="btn btn-text" data-encore disabled>Play again</button>
