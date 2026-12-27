@@ -52,7 +52,7 @@
 .lean:hover { background: oklch(81% 0.115 232 / 0.1); }
 .lean:focus-visible { clip-path: none !important; outline-offset: 2px; }
 .lean:disabled, html:not(.js) .lean { display: none; }
-.gloves { position: absolute; left: calc(50% + var(--tall) * 0.475); top: calc(var(--tall) * -0.05); width: calc(var(--tall) * 0.45); translate: -50% 0; pointer-events: auto; }
+.gloves { position: absolute; left: calc(50% + var(--tall) * 0.475); top: calc(var(--tall) * -0.03); width: calc(var(--tall) * 0.45); translate: -50% 0; pointer-events: auto; }
 .gloves > div { transform-origin: 50% 12.5%; will-change: transform; }
 .gloves img { width: 100%; }
 /* Looking around: the text steps aside. Up close, any click goes back. */

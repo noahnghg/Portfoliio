@@ -3,7 +3,7 @@ Renders the room behind the hero. Each layer is one depth, so the page can move 
   outside  Toronto and the sky      wall  the window, its curtains and the floor      desk  the desk and all on it      gloves
   panes, shine   what the window and the screens reflect, for the page to lay over them
 Run: python room.py <wide|tall> <layer> [height] [samples]. Render outside first: the room is lit by it.
-The corners of every screen go to <layout>.json. To check the models from other sides: python room.py <wide|tall> angle:<name>.
+The corners of every screen go to <layout>.json. To check the models from other sides: python room.py <wide|tall> angle:<name>, or gloves:<name>.
 """
 import bpy, json, os, sys, random, numpy as np
 from mathutils import Vector
@@ -21,6 +21,7 @@ SCREENS = dict(
 WALL, TOP = 1.3, .735
 ANGLES = {'hero': ((-1.5, -2.2, 1.75), (0, -.05, .95), 38), 'close': ((-.42, -1.18, 1.10), (-.12, -.38, .76), 50), 'right': ((1.55, -1.45, 1.22), (.80, -.28, .82), 45), 'left': ((-.75, -1.55, 1.15), (-1.20, -.2, .90), 45), 'seam': ((.30, -1.02, .80), (.55, -.10, .78), 45)}
 
+GLOVES = {'left': ((-1.9, -1.6, -.2), (0, 0, -.27), .62), 'right': ((1.9, -1.6, -.2), (0, 0, -.27), .62), 'below': ((.3, -1.7, -1.3), (0, 0, -.30), .60), 'close': ((-.1, -1.2, -.25), (-.035, 0, -.30), .20)}
 
 def materials():
     return dict(
@@ -242,9 +243,12 @@ if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True); cam = camera(v); out = f'{OUT}/{layout}-{part.replace(":", "-")}.png'
     if part == 'outside':
         import city; city.toronto(layout, v); render(out, h, n, v['aspect'], False, exr=True)
-    elif part == 'gloves':
+    elif part.startswith('gloves'):
         G.build((0, 0, 0)); cam.data.shift_y = 0; cam.data.dof.use_dof = False; cam.data.angle_y = 2 * np.arctan(.36 / 2.6); cam.location = (0, -2.6, -.27)
-        area((-1, -1.2, .7), (0, 0, -.3), 17, (1, .84, .68), (.35, .35)); area((.5, 1.0, .3), (0, 0, -.3), 24, (.42, .68, 1), (1.4, 1)); area((1.2, -.3, -.1), (0, 0, -.3), 5, (.45, .7, 1), (.5, .8)); environment('interior', .22, 1.2, (.6, .76, 1)); render(out, h, n, .9)
+        # one warm lamp high on the left for the form, a tall soft window behind on the right for the edges, and very little from anywhere else
+        area((-.95, -.95, .75), (0, 0, -.28), 29, (1, .85, .70), (.26, .42)); area((.85, .62, .10), (.05, 0, -.30), 20, (.46, .70, 1), (.35, 1.3)); area((-.9, .7, .2), (0, 0, -.3), 9, (.50, .72, 1), (.4, 1)); area((.35, -1.9, -.2), (0, 0, -.35), 6, (1, .90, .80), (.9, .9)); environment('interior', .10, 1.2, (.7, .82, 1)); 
+        if ':' in part: at, to, view = GLOVES[part[7:]]; cam.location = at; cam.rotation_euler = (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y').to_euler(); cam.data.angle_y = 2 * np.arctan(view / 2 / (Vector(to) - Vector(at)).length)
+        render(out, h, n, .9, ':' not in part)
     else:
         L, corners = room(layout); s = bpy.context.scene; s.render.resolution_y = h; s.render.resolution_x = round(h * v['aspect'] / 2) * 2; bpy.context.view_layer.update()
         if part.startswith('angle:'):
