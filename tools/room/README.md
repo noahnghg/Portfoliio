@@ -5,7 +5,7 @@ The pictures in `public/room` come from Blender. The page stacks them by distanc
 - `kit.py` has the shapes, materials, light and camera the rest share.
 - `room.py` models the desk, everything on it and the window, and renders one layer at a time.
 - `city.py` models Toronto and the offices outside.
-- `gloves.py` models the laced gloves and the handwraps.
+- `gloves.py` models the laced gloves and the handwraps. The padding is one roll that curls round the knuckles into the palm, and the leather puckers along every seam.
 - `pack.py` writes the WebP files and `plan.json`, which says where every screen's corners are.
 
 ```bash
@@ -30,6 +30,7 @@ Look at the models from other sides before a full render, to catch anything that
 
 ```bash
 for a in hero close left right seam; do python room.py wide angle:$a 640 48; done
+for a in left right below close; do python room.py wide gloves:$a 640 24; done
 ```
 
 `sights.json` says where the named buildings stand. `logos` and `screens` hold the pictures put on the signs and the monitors. The logos come from [gilbarbara/logos](https://github.com/gilbarbara/logos), and Amazon from [Simple Icons](https://github.com/simple-icons/simple-icons). They are trademarks of their companies.
